@@ -72,7 +72,7 @@ for UBI_VER in ubi9; do
   if [[ -n "${NON_PYTHON_TECH}" ]]; then
     PY_VERS="${NON_PYTHON_TECH}"
   else
-    PY_VERS="3.10 3.11 3.12 3.13 3.14"
+    PY_VERS="3.11 3.12 3.13 3.14"
   fi
   for PY_VER in ${PY_VERS}; do
     TARBALL="${PACKAGE_NAME}-${PACKAGE_VERSION}-v2-scan-result-${UBI_VER}-${PY_VER}.tar.gz"
