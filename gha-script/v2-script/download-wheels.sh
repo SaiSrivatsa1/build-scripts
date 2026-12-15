@@ -8,7 +8,7 @@
 set -euo pipefail
 
 API_KEY="${1:?api_key argument required}"
-COS_ENDPOINT="https://s3.us-east.cloud-object-storage.appdomain.cloud"
+COS_ENDPOINT="https://s3.us-south.cloud-object-storage.appdomain.cloud"
 BUCKET="powercore-wheels-dev"
 
 POWERCORE_VERSION="${2:?powercore_version argument required}"
