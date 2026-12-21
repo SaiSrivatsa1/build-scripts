@@ -52,7 +52,7 @@
 # Ensure we're being sourced, not executed directly
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "ERROR: This script must be sourced, not executed directly."
-    echo "Usage: source \"\${SCRIPT_DIR}/../v2-templates/base.sh\""
+    echo "Usage: source \"\${SCRIPT_DIR}/../templates/base.sh\""
     exit 1
 fi
 
@@ -317,7 +317,7 @@ _build_make() {
     make PREFIX="${prefix}" ${INSTALL_TARGET} || return $?
 }
 
-# Standard artifact helpers are now globally defined and inherited from v2-templates/lib/artifacts.sh
+# Standard artifact helpers are now globally defined and inherited from templates/lib/artifacts.sh
 
 # =============================================================================
 # SOURCE BUILD DEPENDENCIES
