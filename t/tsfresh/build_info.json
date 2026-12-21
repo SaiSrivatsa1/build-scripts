@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "tsfresh",
+  "language": "python",
+  "github_url": "https://github.com/blue-yonder/tsfresh",
+  "version": "0.21.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "t/tsfresh",
+  "default_branch": "main",
+  "build_script": "tsfresh.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "tsfresh.sh"
+  }
+}

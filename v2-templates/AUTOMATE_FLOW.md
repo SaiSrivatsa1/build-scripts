@@ -32,16 +32,16 @@ Located in `Docker-s390x/` and `Docker-s390x/` directories:
 
 ### Step 1: Template Preparation
 
-Language-specific build script templates are stored in the `templates/` directory:
-- `templates/build_script_python.sh`
-- `templates/build_script_node.sh`
-- `templates/build_script_java.sh`
-- `templates/build_script_go.sh`
-- `templates/build_script_ruby.sh`
-- `templates/build_script_php.sh`
-- `templates/build_script_drupal.sh`
-- `templates/build_script_buildscript.sh`
-- `templates/build_script_conda.sh`
+Language-specific build script v2-templates are stored in the `v2-templates/` directory:
+- `v2-templates/build_script_python.sh`
+- `v2-templates/build_script_node.sh`
+- `v2-templates/build_script_java.sh`
+- `v2-templates/build_script_go.sh`
+- `v2-templates/build_script_ruby.sh`
+- `v2-templates/build_script_php.sh`
+- `v2-templates/build_script_drupal.sh`
+- `v2-templates/build_script_buildscript.sh`
+- `v2-templates/build_script_conda.sh`
 
 ### Step 2: Docker Image Build
 
@@ -131,7 +131,7 @@ The `automate.sh` script then:
 
 | File/Directory | Purpose |
 |----------------|---------|
-| `templates/build_script_*.sh` | Source templates for language-specific build scripts |
+| `v2-templates/build_script_*.sh` | Source v2-templates for language-specific build scripts |
 | `lib/BuildTestPackage.py` | Orchestrates container spawning and `automate.sh` creation |
 | `Docker-s390x/automate_*.sh` | Standalone automation scripts (not used in container flow) |
 | `Docker-s390x/Dockerfile.*.ubi` | Docker image definitions (no automate.sh copied) |
@@ -141,7 +141,7 @@ The `automate.sh` script then:
 
 1. **No build-time copying**: The `automate.sh` file is NOT part of the Docker image
 2. **Runtime generation**: Each package test gets its own `automate.sh` created dynamically
-3. **Template-based**: Default behavior uses language-specific templates
+3. **Template-based**: Default behavior uses language-specific v2-templates
 4. **Custom scripts supported**: Users can provide custom build scripts via `build_script_path`
 5. **Permissions**: The script mentions umask 0022 is needed on s390x VSI to avoid access failures for `automate.sh` (see `start_server.sh:20`)
 
@@ -149,7 +149,7 @@ The `automate.sh` script then:
 
 1. User requests testing of `requests` package version `2.28.0`
 2. Python code creates: `output/user@example.com/myproject/python/requests_2.28.0/`
-3. Copies `templates/build_script_python.sh` → `output/.../automate.sh`
+3. Copies `v2-templates/build_script_python.sh` → `output/.../automate.sh`
 4. Spawns container with `pythontesting` image
 5. Mounts output directory to `/home/tester/output`
 6. Executes: `bash /home/tester/output/automate.sh 2.28.0`
@@ -159,6 +159,6 @@ The `automate.sh` script then:
 ## References
 
 - Main orchestration: [`lib/BuildTestPackage.py`](lib/BuildTestPackage.py)
-- Template directory: [`templates/`](templates/)
+- Template directory: [`v2-templates/`](v2-templates/)
 - Docker build script: [`Docker/build_upload_images.sh`](Docker/build_upload_images.sh)
 - Dockerfiles: [`Docker-s390x/`](Docker-s390x/) and [`Docker-s390x/`](Docker-s390x/)

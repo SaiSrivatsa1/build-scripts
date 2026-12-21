@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "xz",
+  "language": "python",
+  "github_url": "https://github.com/tukaani-project/xz",
+  "version": "v5.6.4",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "x/xz",
+  "default_branch": "master",
+  "build_script": "xz.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "xz",
+  "*": {
+    "build_script": "xz.sh"
+  }
+}

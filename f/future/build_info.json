@@ -1,0 +1,19 @@
+
+{
+  "maintainer": "Aritrika Ghosh",
+  "package_name": "future",
+  "language": "python",
+  "github_url": "https://github.com/PythonCharmers/python-future",
+  "version": "v1.0.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "f/future",
+  "default_branch": "master",
+  "build_script": "future.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "future.sh"
+  }
+}

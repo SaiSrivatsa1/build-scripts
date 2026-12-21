@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "sqlite",
+  "language": "python",
+  "github_url": "https://github.com/sqlite/sqlite",
+  "version": "version-3.45.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "s/sqlite",
+  "default_branch": "master",
+  "build_script": "sqlite.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "sqlite",
+  "*": {
+    "build_script": "sqlite.sh"
+  }
+}

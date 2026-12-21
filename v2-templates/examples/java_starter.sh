@@ -64,4 +64,4 @@ SLES_DEP_PKGS="git gcc gcc-c++ make wget tar java-11-openjdk java-11-openjdk-dev
 # =============================================================================
 # Execute the build
 # =============================================================================
-source "${SCRIPT_DIR}/../templates/java.sh"
+source "${SCRIPT_DIR}/../v2-templates/java.sh"

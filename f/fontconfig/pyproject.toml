@@ -1,0 +1,34 @@
+# Native fontconfig payload with a version-only Python module.
+# setup.py supplies the build version and native wheel platform.
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fontconfig"
+dynamic = ["version"]
+description = "Native fontconfig library, tools and development headers"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+authors = [{ name = "Niyam Siwach", email = "niyam@ibm.com" }]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: MetaData :: IBM Python Ecosystem",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C",
+]
+
+[project.urls]
+homepage = "https://gitlab.freedesktop.org/fontconfig/fontconfig"
+upstream = "https://gitlab.freedesktop.org/fontconfig/fontconfig"
+
+[tool.setuptools.package-dir]
+"" = "python_package"
+
+[tool.setuptools.packages.find]
+where = ["python_package"]
+
+# setup.py explicitly includes the staged native installation.
+
+[tool.distutils.bdist_wheel]
+universal = false

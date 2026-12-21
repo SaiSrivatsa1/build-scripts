@@ -1,0 +1,18 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "opentelemetry-exporter-otlp-proto-grpc",
+  "github_url": "https://github.com/open-telemetry/opentelemetry-python",
+  "version": "v1.39.1",
+  "git_tag": "v1.39.1",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "o/opentelemetry-exporter-otlp-proto-grpc",
+  "default_branch": "main",
+  "build_script": "opentelemetry-exporter-otlp-proto-grpc.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "opentelemetry-exporter-otlp-proto-grpc.sh"
+  }
+}

@@ -1,0 +1,43 @@
+diff --git a/tests/helpers.py b/tests/helpers.py
+index b3ab529c..b271a5a5 100644
+--- a/tests/helpers.py
++++ b/tests/helpers.py
+@@ -399,6 +399,10 @@ def all_our_source_files() -> Iterator[tuple[Path, str]]:
+         # We are in a tox-installed environment, look above the .tox dir to
+         # also find the uninstalled source files.
+         cov_dir = Path(os.fspath(cov_dir).partition(".tox")[0])
++    elif ".venv-test" in cov_dir.parts:
++        # We are in a build-scripts venv-test environment; look above it to
++        # find the uninstalled source files in the checkout root.
++        cov_dir = Path(os.fspath(cov_dir).partition(".venv-test")[0])
+ 
+     print(f"all_our_source_files: {os.path.abspath(cov_dir) = }")
+     # To run against all the files in the tox venvs:
+diff --git a/tests/test_debug.py b/tests/test_debug.py
+index d1ab6f57..c25cbbe3 100644
+--- a/tests/test_debug.py
++++ b/tests/test_debug.py
+@@ -376,7 +376,9 @@ class ShortStackTest(CoverageTest):
+         else:
+             py = "pypy" if env.PYPY else "python"
+             majv, minv = sys.version_info[:2]
+-            pylib = f"lib{s}{py}{majv}.{minv}{sys.abiflags}"
++            # RHEL virtual environments can use lib64, while other supported
++            # layouts use lib. Match either directory name in the stack.
++            pylib = f"lib(?:64)?{s}{py}{majv}.{minv}{sys.abiflags}"
+         assert len(re_lines(fr"{s}{pylib}{s}site-packages{s}_pytest", stack_text)) > 3
+         assert len(re_lines(fr"{s}{pylib}{s}site-packages{s}pluggy", stack_text)) > 3
+         assert not re_lines(r" 0x[0-9a-fA-F]+", stack_text) # No frame ids
+diff --git a/tests/test_execfile.py b/tests/test_execfile.py
+index 5e8f9a2b..7c4d1e3f 100644
+--- a/tests/test_execfile.py
++++ b/tests/test_execfile.py
+@@ -260,7 +260,7 @@ class RunPycFileTest(CoverageTest):
+         path = python_reported_file('binary')
+         msg = (
+             re.escape(f"Couldn't run '{path}' as Python code: ") +
+-            r"(ValueError|SyntaxError): source code string cannot contain null bytes"
++            r"(ValueError|SyntaxError): source code (?:string )?cannot contain null bytes"
+         )
+         with pytest.raises(Exception, match=msg):
+             run_python_file([bf])

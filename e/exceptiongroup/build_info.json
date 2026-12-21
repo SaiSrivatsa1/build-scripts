@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "exceptiongroup",
+  "language": "python",
+  "github_url": "https://github.com/agronholm/exceptiongroup",
+  "version": "1.2.2",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "e/exceptiongroup",
+  "default_branch": "main",
+  "build_script": "exceptiongroup.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "exceptiongroup.sh"
+  }
+}

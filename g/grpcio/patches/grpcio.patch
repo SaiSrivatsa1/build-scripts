@@ -1,0 +1,33 @@
+diff --git a/tools/run_tests/helper_scripts/build_python.sh b/tools/run_tests/helper_scripts/build_python.sh
+index 469817d4e1..58fd1f3999 100755
+--- a/tools/run_tests/helper_scripts/build_python.sh
++++ b/tools/run_tests/helper_scripts/build_python.sh
+@@ -157,7 +157,7 @@ pip_install_dir() {
+   PWD=$(pwd)
+   cd "$1"
+   ($VENV_PYTHON setup.py build_ext -c "$TOOLCHAIN" || true)
+-  $VENV_PYTHON -m pip install --no-deps .
++  $VENV_PYTHON -m pip install --no-build-isolation --no-deps .
+   cd "$PWD"
+ }
+ 
+@@ -165,6 +165,6 @@ pip_install_dir_and_deps() {
+   PWD=$(pwd)
+   cd "$1"
+   ($VENV_PYTHON setup.py build_ext -c "$TOOLCHAIN" || true)
+-  $VENV_PYTHON -m pip install .
++  $VENV_PYTHON -m pip install --no-build-isolation .
+   cd "$PWD"
+ }
+diff --git a/tools/run_tests/run_tests.py b/tools/run_tests/run_tests.py
+--- a/tools/run_tests/run_tests.py
++++ b/tools/run_tests/run_tests.py
+@@ -1691,7 +1691,8 @@ argp.add_argument(
+         "python3.9",
+         "python3.10",
+         "python3.11",
+         "python3.12",
++        "python3.13",
+         "pypy",
+         "pypy3",
+         "python_alpine",

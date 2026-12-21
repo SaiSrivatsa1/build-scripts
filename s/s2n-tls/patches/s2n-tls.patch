@@ -1,0 +1,15 @@
+diff --git a/crypto/s2n_hkdf.c b/crypto/s2n_hkdf.c
+index eda6814..72103a8 100644
+--- a/crypto/s2n_hkdf.c
++++ b/crypto/s2n_hkdf.c
+@@ -68,7 +68,9 @@ static int s2n_hkdf_expand(struct s2n_hmac_state *hmac, s2n_hmac_algorithm alg,
+             POSIX_GUARD(s2n_hmac_update(hmac, prev, hash_len));
+         }
+         POSIX_GUARD(s2n_hmac_update(hmac, info->data, info->size));
+-        POSIX_GUARD(s2n_hmac_update(hmac, &curr_round, 1));
++        /* On little-endian x86 &curr_round (uint32_t) reads the least significant byte containing curr_round, but on big-endian s390x it reads the most significant byte (0x00) */
++        uint8_t curr_round_byte = curr_round;
++        POSIX_GUARD(s2n_hmac_update(hmac, &curr_round_byte, 1));
+         POSIX_GUARD(s2n_hmac_digest(hmac, prev, hash_len));
+ 
+         cat_len = hash_len;

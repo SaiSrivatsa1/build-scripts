@@ -17,7 +17,7 @@ Components tracked:
     - RPM provenance for system libraries
     - SHA-256 hashes for all binaries
 
-See templates/docs/WHEEL_SBOM_STRATEGY.md for design details.
+See v2-templates/docs/WHEEL_SBOM_STRATEGY.md for design details.
 """
 
 import argparse

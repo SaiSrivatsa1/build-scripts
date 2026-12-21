@@ -1,7 +1,7 @@
 #!/bin/bash -e
 # -----------------------------------------------------------------------------
 # Package       : autovizwidget
-# Version       : 0.22.0
+# Version       : 0.23.0
 # Source repo   : https://github.com/jupyter-incubator/sparkmagic
 # Tested on     : UBI:9.3
 # Language      : Python
@@ -18,7 +18,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PACKAGE_NAME="autovizwidget"
-PACKAGE_VERSION="${1:-0.22.0}"
+PACKAGE_VERSION="${1:-0.23.0}"
 PACKAGE_URL="https://github.com/jupyter-incubator/sparkmagic"
 NOARCH="true"
 CLONE_DIR="sparkmagic"
@@ -39,4 +39,3 @@ custom_test_command() {
 }
 
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
-

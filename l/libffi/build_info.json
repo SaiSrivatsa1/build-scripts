@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "libffi",
+  "language": "python",
+  "github_url": "https://github.com/libffi/libffi",
+  "version": "v3.4.4",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "l/libffi",
+  "default_branch": "master",
+  "build_script": "libffi.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "libffi",
+  "*": {
+    "build_script": "libffi.sh"
+  }
+}

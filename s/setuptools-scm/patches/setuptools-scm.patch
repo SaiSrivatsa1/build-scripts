@@ -1,0 +1,22 @@
+diff --git a/testing/test_git.py b/testing/test_git.py
+--- a/testing/test_git.py
++++ b/testing/test_git.py
+@@ -145,12 +145,16 @@
+ 
+     try:
+         sudo_devnull(["chmod", "a+r", path], check=True)
+-        sudo_devnull(["chgrp", "-R", "12345", path], check=True)
++        # sudo here permits chown and chmod but not chgrp, so `sudo chgrp`
++        # prompts for a password and this call raises. `chown -R :GID` is the
++        # same operation through a command sudo already allows. Not specific
++        # to any architecture: the sudoers policy decides this, not the host.
++        sudo_devnull(["chown", "-R", ":12345", path], check=True)
+         yield
+     finally:
+         # Restore the ownership
+         sudo_devnull(["chown", "-R", str(original_stat.st_uid), path], check=True)
+-        sudo_devnull(["chgrp", "-R", str(original_stat.st_gid), path], check=True)
++        sudo_devnull(["chown", "-R", ":" + str(original_stat.st_gid), path], check=True)
+ 
+ 
+ @pytest.mark.issue("https://github.com/pypa/setuptools-scm/issues/707")

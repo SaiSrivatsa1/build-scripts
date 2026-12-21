@@ -1,0 +1,112 @@
+diff --git a/c++/src/BloomFilter.cc b/c++/src/BloomFilter.cc
+index 882c6f42..12eeeea9 100644
+--- a/c++/src/BloomFilter.cc
++++ b/c++/src/BloomFilter.cc
+@@ -187,11 +187,12 @@ namespace orc {
+     } else {
+       std::vector<uint64_t> longs(mNumBits >> SHIFT_6_BITS);
+       for (size_t i = 0; i != longs.size(); ++i) {
++        // s390x-only: 0xFFu is 32-bit so shifts >= 32 give 0; no upstream fix (checked orc main and v2.3.1); retire when upstream uses 64-bit mask
+         // convert little-endian to big-endian
+         const uint64_t src = bitset[i];
+         uint64_t& dst = longs[i];
+         for (size_t bit = 0; bit != 64; bit += 8) {
+-          dst |= (((src & (0xFFu << bit)) >> bit) << (56 - bit));
++          dst |= (((src & (0xFFULL << bit)) >> bit) << (56 - bit));
+         }
+       }
+ 
+@@ -279,7 +280,7 @@ namespace orc {
+         const uint64_t src = longs[i];
+         // convert big-endian to little-endian
+         for (size_t bit = 0; bit != 64; bit += 8) {
+-          dst |= (((src & (0xFFu << bit)) >> bit) << (56 - bit));
++          dst |= (((src & (0xFFULL << bit)) >> bit) << (56 - bit));
+         }
+       }
+       bloomFilter.set_utf8bitset(bitset.data(), sizeInBytes());
+diff --git a/c++/src/LzoDecompressor.cc b/c++/src/LzoDecompressor.cc
+index f494f4b6..5b77f1dd 100644
+--- a/c++/src/LzoDecompressor.cc
++++ b/c++/src/LzoDecompressor.cc
+@@ -32,6 +32,12 @@ namespace orc {
+   static const int32_t SIZE_OF_INT = 4;
+   static const int32_t SIZE_OF_LONG = 8;
+ 
++  // s390x-only: big-endian host reads the LE trailer byte-swapped; fixed on orc main, in no release up to v2.3.1; retire when a release has it
++  static uint32_t readLittleEndianShort(const char* input) {
++    return static_cast<uint32_t>(static_cast<uint8_t>(input[0])) |
++           (static_cast<uint32_t>(static_cast<uint8_t>(input[1])) << 8U);
++  }
++
+   static std::string toHex(uint64_t val) {
+     std::ostringstream out;
+     out << "0x" << std::hex << val;
+@@ -198,7 +204,7 @@ namespace orc {
+           if (input + SIZE_OF_SHORT > inputLimit) {
+             throw MalformedInputException(input - inputAddress);
+           }
+-          uint32_t trailer = *reinterpret_cast<const uint16_t*>(input) & 0xFFFF;
++          uint32_t trailer = readLittleEndianShort(input);
+           input += SIZE_OF_SHORT;
+ 
+           // copy offset :: 16 bits :: valid range [32767..49151]
+@@ -237,7 +243,7 @@ namespace orc {
+           if (input + SIZE_OF_SHORT > inputLimit) {
+             throw MalformedInputException(input - inputAddress);
+           }
+-          int32_t trailer = *reinterpret_cast<const int16_t*>(input) & 0xFFFF;
++          int32_t trailer = static_cast<int32_t>(readLittleEndianShort(input));
+           input += SIZE_OF_SHORT;
+ 
+           // copy offset :: 14 bits :: valid range [0..16383]
+diff --git a/c++/src/Murmur3.cc b/c++/src/Murmur3.cc
+index 518e5e6d..a17fe3c8 100644
+--- a/c++/src/Murmur3.cc
++++ b/c++/src/Murmur3.cc
+@@ -50,11 +50,14 @@ namespace orc {
+     uint64_t h = seed;
+     uint32_t blocks = len >> 3;
+ 
+-    const uint64_t* src = reinterpret_cast<const uint64_t*>(data);
+     uint64_t c1 = 0x87c37b91114253d5L;
+     uint64_t c2 = 0x4cf5ad432745937fL;
+     for (uint32_t i = 0; i < blocks; i++) {
+-      uint64_t k = src[i];
++      // s390x-only: big-endian host loads each block byte-swapped; no upstream fix (checked orc main and v2.3.1); retire when upstream reads blocks as little-endian
++      uint64_t k = 0;
++      for (uint32_t b = 0; b < 8; b++) {
++        k |= static_cast<uint64_t>(data[(i << 3) + b]) << (8 * b);
++      }
+       k *= c1;
+       k = ROTL64(k, 31);
+       k *= c2;
+diff --git a/tools/test/TestFileScan.cc b/tools/test/TestFileScan.cc
+index ecf6b4f1..7e54c864 100644
+--- a/tools/test/TestFileScan.cc
++++ b/tools/test/TestFileScan.cc
+@@ -211,9 +211,23 @@ void checkForError(const std::string& filename, const std::string& error_msg) {
+   EXPECT_NE(std::string::npos, error.find(error_msg)) << error;
+ }
+ 
++// from upstream orc PR/COMMIT ORC-1732 a9e0351c800981162bb1435a0fbb541575cb0bc8 (fixed in orc 2.0.2)
++void checkForError(const std::string& filename, const std::string& errorMsg1,
++                   const std::string& errorMsg2) {
++  const std::string pgm = findProgram("tools/src/orc-scan");
++  std::string output;
++  std::string error;
++  EXPECT_EQ(1, runProgram({pgm, filename}, output, error));
++  EXPECT_EQ("", output);
++  if (error.find(errorMsg1) == std::string::npos && error.find(errorMsg2) == std::string::npos) {
++    FAIL() << error;
++  }
++}
++
+ TEST(TestFileScan, testErrorHandling) {
+   checkForError(findExample("corrupt/stripe_footer_bad_column_encodings.orc"),
+-                "bad number of ColumnEncodings in StripeFooter: expected=6, actual=0");
++                "bad number of ColumnEncodings in StripeFooter: expected=6, actual=0",
++                "bad StripeFooter from zlib");
+   checkForError(findExample("corrupt/negative_dict_entry_lengths.orc"),
+                 "Negative dictionary entry length");
+   checkForError(findExample("corrupt/missing_length_stream_in_string_dict.orc"),

@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "yaml-cpp",
+  "language": "python",
+  "github_url": "https://github.com/jbeder/yaml-cpp",
+  "version": "yaml-cpp-0.8.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "y/yaml-cpp",
+  "default_branch": "master",
+  "build_script": "yaml-cpp.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "yaml-cpp",
+  "*": {
+    "build_script": "yaml-cpp.sh"
+  }
+}

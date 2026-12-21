@@ -6,7 +6,7 @@
 # Supports buildah (preferred) with automatic fallback to podman via Docker socket.
 #
 # Usage:
-#   source templates/lib/container.sh
+#   source v2-templates/lib/container.sh
 #
 # Environment Variables:
 #   BUILD_CONTAINER      - Set to "1" to enable container builds

@@ -1,0 +1,43 @@
+--- a/tests/unit/test_client.py
++++ b/tests/unit/test_client.py
+@@ -234,7 +234,8 @@
+         self.assertEqual(client._connection.ALLOW_AUTO_SWITCH_TO_MTLS_URL, False)
+         self.assertEqual(client._connection.API_BASE_URL, "http://foo")
+ 
+-    def test_ctor_w_custom_endpoint_use_auth(self):
++    @mock.patch("google.auth.default", return_value=(_make_credentials(), "test-project"))
++    def test_ctor_w_custom_endpoint_use_auth(self, default_credentials):
+         custom_endpoint = "storage-example.p.googleapis.com"
+         client = self._make_one(client_options={"api_endpoint": custom_endpoint})
+         self.assertEqual(client._connection.API_BASE_URL, custom_endpoint)
+@@ -1296,7 +1297,8 @@
+             _target_object=bucket,
+         )
+ 
+-    def test_create_bucket_w_custom_endpoint(self):
++    @mock.patch("google.auth.default", return_value=(_make_credentials(), "test-project"))
++    def test_create_bucket_w_custom_endpoint(self, default_credentials):
+         custom_endpoint = "storage-example.p.googleapis.com"
+         client = self._make_one(client_options={"api_endpoint": custom_endpoint})
+         bucket_name = "bucket-name"
+@@ -2104,7 +2106,8 @@
+             retry=DEFAULT_RETRY,
+         )
+ 
+-    def test_list_buckets_w_custom_endpoint(self):
++    @mock.patch("google.auth.default", return_value=(_make_credentials(), "test-project"))
++    def test_list_buckets_w_custom_endpoint(self, default_credentials):
+         from google.cloud.storage.client import _item_to_bucket
+ 
+         custom_endpoint = "storage-example.p.googleapis.com"
+--- a/tests/unit/test_fileio.py
++++ b/tests/unit/test_fileio.py
+@@ -434,7 +434,7 @@
+         writer = self._make_blob_writer(blob)
+ 
+         with self.assertRaises(io.UnsupportedOperation):
+-            writer.seek()
++            writer.seek(0)
+ 
+     def test_conditional_retry_failure(self):
+         blob = mock.Mock()

@@ -41,7 +41,7 @@
 # Ensure we're being sourced, not executed directly
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
     echo "ERROR: This script must be sourced, not executed directly."
-    echo "Usage: source \"\${SCRIPT_DIR}/../templates/node.sh\""
+    echo "Usage: source \"\${SCRIPT_DIR}/../v2-templates/node.sh\""
     exit 1
 fi
 

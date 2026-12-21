@@ -1,0 +1,19 @@
+{
+  "maintainer": "Purva Kale",
+  "package_name": "aiohttp",
+  "language": "python",
+  "github_url": "https://github.com/aio-libs/aiohttp",
+  "version": "v3.11.16",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "heavy",
+  "package_dir": "a/aiohttp",
+  "default_branch": "master",
+  "build_script": "aiohttp.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "aiohttp.sh"
+  }
+}

@@ -665,7 +665,7 @@ def main() -> int:
     for script_path in sorted(base_dir.rglob("*.sh")):
         # Skip template directories
         rel_path = str(script_path.relative_to(base_dir))
-        if "/templates/" in rel_path or "/template-tools/" in rel_path:
+        if "/v2-templates/" in rel_path or "/template-tools/" in rel_path:
             continue
 
         info = analyze_script(script_path, base_dir, detector)

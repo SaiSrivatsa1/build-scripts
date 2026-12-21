@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=68,<81", "wheel>=0.41,<0.46"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jansson"
+dynamic = ["version"]
+description = "Jansson native JSON library and development headers"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+classifiers = ["Environment :: MetaData :: IBM Python Ecosystem", "Programming Language :: C"]

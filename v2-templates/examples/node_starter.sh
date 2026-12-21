@@ -55,4 +55,4 @@ SLES_DEP_PKGS="git python3 python3-devel gcc gcc-c++ make curl"
 # =============================================================================
 # Execute the build
 # =============================================================================
-source "${SCRIPT_DIR}/../templates/node.sh"
+source "${SCRIPT_DIR}/../v2-templates/node.sh"

@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "tifffile",
+  "language": "python",
+  "github_url": "https://github.com/cgohlke/tifffile",
+  "version": "2025.3.30",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "t/tifffile",
+  "default_branch": "main",
+  "build_script": "tifffile.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "tifffile.sh"
+  }
+}

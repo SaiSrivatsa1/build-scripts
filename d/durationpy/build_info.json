@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "durationpy",
+  "language": "python",
+  "github_url": "https://github.com/icholy/durationpy",
+  "version": "0.10",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "d/durationpy",
+  "default_branch": "master",
+  "build_script": "durationpy.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "durationpy.sh"
+  }
+}

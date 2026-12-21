@@ -139,7 +139,7 @@ def cmd_analyze(args) -> int:
     scripts = []
     for script_path in sorted(base_dir.rglob("*.sh")):
         rel_path = str(script_path.relative_to(base_dir))
-        if "/templates/" in rel_path or "/template-tools/" in rel_path:
+        if "/v2-templates/" in rel_path or "/template-tools/" in rel_path:
             continue
 
         info = analyze_mod.analyze_script(script_path, base_dir, detector)
@@ -240,23 +240,23 @@ def cmd_migrate(args) -> int:
         log_error("--base is required when using --batch")
         return 1
 
-    # Resolve templates directory
+    # Resolve v2-templates directory
     if args.template_dir:
-        templates_dir = args.template_dir.resolve()
+        v2-templates_dir = args.template_dir.resolve()
     else:
-        sibling_templates = (SCRIPT_DIR / ".." / "templates").resolve()
-        parent_templates = SCRIPT_DIR.parent.resolve()
+        sibling_v2-templates = (SCRIPT_DIR / ".." / "v2-templates").resolve()
+        parent_v2-templates = SCRIPT_DIR.parent.resolve()
 
-        if sibling_templates.exists() and (sibling_templates / "lib").exists():
-            templates_dir = sibling_templates
-        elif (parent_templates / "lib").exists():
-            templates_dir = parent_templates
+        if sibling_v2-templates.exists() and (sibling_v2-templates / "lib").exists():
+            v2-templates_dir = sibling_v2-templates
+        elif (parent_v2-templates / "lib").exists():
+            v2-templates_dir = parent_v2-templates
         else:
-            templates_dir = sibling_templates
+            v2-templates_dir = sibling_v2-templates
 
-    if not templates_dir.exists() or not (templates_dir / "lib").exists():
-        log_error(f"Templates lib directory not found: {templates_dir}/lib")
-        log_info("Use --template-dir to specify the V2 templates directory")
+    if not v2-templates_dir.exists() or not (v2-templates_dir / "lib").exists():
+        log_error(f"v2-templates lib directory not found: {v2-templates_dir}/lib")
+        log_info("Use --template-dir to specify the V2 v2-templates directory")
         return 1
 
     # Initialize stats
@@ -278,9 +278,9 @@ def cmd_migrate(args) -> int:
             log_warn(f"Version data directory not found: {version_data_dir}")
             log_warn("Version matching disabled (use --version-data to specify)")
 
-    # Copy templates for batch mode
+    # Copy v2-templates for batch mode
     if args.batch and not args.scan:
-        migrate_mod.copy_templates_to_dest(templates_dir, args.dest, args.dry_run, args.verbose)
+        migrate_mod.copy_v2-templates_to_dest(v2-templates_dir, args.dest, args.dry_run, args.verbose)
         migrate_mod.copy_template_tools_to_dest(SCRIPT_DIR, args.dest, args.dry_run, args.verbose)
 
     # Process based on input type
@@ -292,14 +292,14 @@ def cmd_migrate(args) -> int:
 
     if args.batch:
         mapping_entries = migrate_mod.process_batch_file(
-            args.batch, base_dir, args.dest, templates_dir, stats,
+            args.batch, base_dir, args.dest, v2-templates_dir, stats,
             args.language, args.dry_run, args.force, args.verbose,
             version_matcher,
         )
     elif args.target:
         if args.target.is_dir():
             migrate_mod.process_directory(
-                args.target, args.dest, templates_dir, stats,
+                args.target, args.dest, v2-templates_dir, stats,
                 args.scan, args.language, args.dry_run, args.force, args.verbose,
                 version_matcher,
             )
@@ -307,7 +307,7 @@ def cmd_migrate(args) -> int:
             stats.total = 1
             output_path = args.dest / args.target.name
             success, msg = migrate_mod.migrate_script(
-                args.target, output_path, templates_dir,
+                args.target, output_path, v2-templates_dir,
                 args.language, args.dry_run, args.force, args.verbose,
                 version_matcher,
             )
@@ -335,7 +335,7 @@ def cmd_migrate(args) -> int:
         if args.dry_run:
             report_path = Path("./migration_report.md")
         else:
-            report_path = args.dest / "templates" / "template-tools" / "migration_report.md"
+            report_path = args.dest / "v2-templates" / "template-tools" / "migration_report.md"
         migrate_mod.generate_report(report_path, stats, None, args.dest)
 
     # Write mapping file
@@ -345,7 +345,7 @@ def cmd_migrate(args) -> int:
         elif args.dry_run:
             mapping_path = Path("./advanced_mapping.csv")
         else:
-            mapping_path = args.dest / "templates" / "template-tools" / "advanced_mapping.csv"
+            mapping_path = args.dest / "v2-templates" / "template-tools" / "advanced_mapping.csv"
         migrate_mod.write_advanced_mapping(mapping_path, mapping_entries)
 
     # Write version warnings file if there are any
@@ -353,7 +353,7 @@ def cmd_migrate(args) -> int:
         if args.dry_run:
             warnings_path = Path("./version_warnings.txt")
         else:
-            warnings_path = args.dest / "templates" / "template-tools" / "version_warnings.txt"
+            warnings_path = args.dest / "v2-templates" / "template-tools" / "version_warnings.txt"
         warnings_count = version_matcher.write_warnings(warnings_path)
         log_warn(f"Version warnings: {warnings_count} unconfirmed versions (see {warnings_path})")
 
@@ -362,7 +362,7 @@ def cmd_migrate(args) -> int:
         if args.dry_run:
             missing_path = Path("./github_tags_missing.csv")
         else:
-            missing_path = args.dest / "templates" / "template-tools" / "github_tags_missing.csv"
+            missing_path = args.dest / "v2-templates" / "template-tools" / "github_tags_missing.csv"
         missing_count = version_matcher.write_github_tags_missing(missing_path)
         log_warn(f"GitHub tags missing: {missing_count} packages not in github_tags_mapping.json (see {missing_path})")
 
@@ -372,7 +372,7 @@ def cmd_migrate(args) -> int:
             if args.dry_run:
                 subs_path = Path("./version_substitutions.csv")
             else:
-                subs_path = args.dest / "templates" / "template-tools" / "version_substitutions.csv"
+                subs_path = args.dest / "v2-templates" / "template-tools" / "version_substitutions.csv"
             subs_count = version_matcher.write_substitutions(subs_path)
             log_warn(f"Version substitutions: {subs_count} packages updated to newer versions (see {subs_path})")
             version_matcher.print_substitution_summary()
@@ -521,7 +521,7 @@ Examples:
     p_migrate.add_argument('-d', '--dest', type=Path, default=Path('./migrated_scripts'),
                           help='Destination for generated scripts')
     p_migrate.add_argument('--template-dir', type=Path,
-                          help='V2 templates location')
+                          help='V2 v2-templates location')
     p_migrate.add_argument('-l', '--language',
                           help='Override language detection')
     p_migrate.add_argument('-r', '--report', action='store_true',
@@ -562,7 +562,7 @@ Examples:
     p_run.add_argument('--filter-output', type=Path,
                       help='Output CSV from filter stage (default: ./filtered_candidates.csv)')
     p_run.add_argument('--template-dir', type=Path,
-                      help='V2 templates location')
+                      help='V2 v2-templates location')
     p_run.add_argument('-n', '--dry-run', action='store_true',
                       help='Show what would be done without making changes')
     p_run.add_argument('-f', '--force', action='store_true',
