@@ -16,7 +16,7 @@
 # Notes:
 #   - This is an EXAMPLE script demonstrating the native dependency pattern
 #   - Shows how to use pre-built native C/C++ dependencies (artifacts)
-#   - See v2-v2-templates/docs/NATIVE_DEPENDENCIES.md for full documentation
+#   - See v2-templates/docs/NATIVE_DEPENDENCIES.md for full documentation
 #
 # Complexity: Level 4 (native dependencies)
 #   - Requires protobuf built from source
@@ -124,4 +124,4 @@ custom_test_command() {
 # =============================================================================
 # Source the Python template to execute the build workflow
 # =============================================================================
-source "${SCRIPT_DIR}/../../v2-v2-templates/python.sh"
+source "${SCRIPT_DIR}/../../v2-templates/python.sh"
