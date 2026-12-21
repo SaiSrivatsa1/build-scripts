@@ -1,0 +1,19 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "cython",
+  "language": "python",
+  "github_url": "https://github.com/cython/cython",
+  "version": "3.0.12",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "c/cython",
+  "default_branch": "master",
+  "build_script": "cython.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "resource_class": "medium",
+  "3.*.*": {
+    "build_script": "cython.sh"
+  }
+}

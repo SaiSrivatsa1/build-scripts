@@ -1,0 +1,27 @@
+diff --git a/brunsli.cmake b/brunsli.cmake
+index 1e87527..199ddc0 100644
+--- a/brunsli.cmake
++++ b/brunsli.cmake
+@@ -130,6 +130,22 @@ set_target_properties(brunslienc-wasm PROPERTIES LINK_FLAGS "\
+ ")
+ endif()  # BRUNSLI_EMSCRIPTEN
+ 
++# Tests
++if(NOT BRUNSLI_EMSCRIPTEN)
++enable_testing()
++foreach(test_name IN ITEMS bit_reader_test huffman_tree_test lehmer_code_test)
++  add_executable(${test_name} c/tests/${test_name}.cc)
++  target_include_directories(${test_name} PRIVATE
++    "${CMAKE_CURRENT_SOURCE_DIR}/c/include"
++    "${CMAKE_CURRENT_SOURCE_DIR}"
++  )
++  target_link_libraries(${test_name} PRIVATE
++    brunslicommon-static brunslidec-static brunslienc-static gtest_main
++  )
++  add_test(NAME ${test_name} COMMAND ${test_name})
++endforeach()
++endif()  # BRUNSLI_EMSCRIPTEN (tests)
++
+ # Installation
+ if(NOT BRUNSLI_EMSCRIPTEN)
+   install(

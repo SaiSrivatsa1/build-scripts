@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "libpng",
+  "language": "python",
+  "github_url": "https://github.com/pnggroup/libpng",
+  "version": "v1.6.39",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "l/libpng",
+  "default_branch": "libpng18",
+  "build_script": "libpng.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "libpng",
+  "*": {
+    "build_script": "libpng.sh"
+  }
+}

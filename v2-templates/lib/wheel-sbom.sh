@@ -23,7 +23,7 @@
 #   - Missing licenses = red flag in output
 #   - Local only - no internet fetches for license text
 #
-# See templates/docs/WHEEL_SBOM_STRATEGY.md for design details.
+# See v2-templates/docs/WHEEL_SBOM_STRATEGY.md for design details.
 # =============================================================================
 
 # Prevent multiple sourcing

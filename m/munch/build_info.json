@@ -1,0 +1,19 @@
+{
+  "maintainer": "kuncha.mahesh@ibm.com",
+  "package_name": "munch",
+  "language": "python",
+  "github_url": "https://github.com/Infinidat/munch",
+  "version": "4.0.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "m/munch",
+  "default_branch": "main",
+  "build_script": "munch.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "munch.sh"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "dill",
+  "language": "python",
+  "github_url": "https://github.com/uqfoundation/dill",
+  "version": "0.3.9",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "d/dill",
+  "default_branch": "master",
+  "build_script": "dill.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "dill.sh"
+  }
+}

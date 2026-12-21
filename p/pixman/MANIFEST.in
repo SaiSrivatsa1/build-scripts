@@ -1,0 +1,3 @@
+recursive-include pixman/lib *
+recursive-include pixman/include *
+include pixman/LICENSE

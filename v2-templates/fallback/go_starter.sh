@@ -55,4 +55,4 @@ SLES_DEP_PKGS="git gcc gcc-c++ make wget"
 # =============================================================================
 # Execute the build
 # =============================================================================
-source "${SCRIPT_DIR}/../templates/go.sh"
+source "${SCRIPT_DIR}/../v2-templates/go.sh"

@@ -1,0 +1,20 @@
+{
+  "maintainer": "Keerthana G R",
+  "package_name": "glib",
+  "language": "python",
+  "github_url": "https://gitlab.gnome.org/GNOME/glib/",
+  "version": "2.84.2",
+  "wheel_build": true,
+  "package_dir": "g/glib",
+  "default_branch": "main",
+  "build_script": "glib.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "glib",
+  "*": {
+    "build_script": "glib.sh"
+  }
+}

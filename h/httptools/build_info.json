@@ -1,0 +1,19 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "httptools",
+  "language": "python",
+  "github_url": "https://github.com/MagicStack/httptools",
+  "version": "0.5.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "h/httptools",
+  "default_branch": "master",
+  "build_script": "httptools.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "httptools.sh"
+  }
+}

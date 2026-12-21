@@ -1,0 +1,20 @@
+{
+  "maintainer": "Keerthana G R",
+  "package_name": "s2n-tls",
+  "language": "python",
+  "github_url": "https://github.com/aws/s2n-tls",
+  "version": "v1.3.27",
+  "wheel_build": true,
+  "package_dir": "s/s2n-tls",
+  "default_branch": "main",
+  "build_script": "s2n-tls.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "s2n-tls",
+  "*": {
+    "build_script": "s2n-tls.sh"
+  }
+}

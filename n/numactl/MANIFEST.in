@@ -1,0 +1,2 @@
+recursive-include python_package/numactl/lib *
+include LICENSE.GPL2 LICENSE.LGPL2.1

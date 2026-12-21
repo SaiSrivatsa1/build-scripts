@@ -50,4 +50,4 @@ SLES_DEP_PKGS="git gcc gcc-c++ make php8 php8-devel php8-pear php8-json php8-mbs
 # =============================================================================
 # Execute the build
 # =============================================================================
-source "${SCRIPT_DIR}/../templates/php.sh"
+source "${SCRIPT_DIR}/../v2-templates/php.sh"

@@ -1,0 +1,18 @@
+{
+  "maintainer": "Aritrika Ghosh",
+  "package_name": "python-dateutil",
+  "language": "python",
+  "github_url": "https://github.com/dateutil/dateutil",
+  "version": "2.9.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "p/python-dateutil",
+  "default_branch": "master",
+  "build_script": "python-dateutil.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "python-dateutil.sh"
+  }
+} 

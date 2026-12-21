@@ -1,0 +1,19 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "confluent-kafka-python",
+  "language": "python",
+  "github_url": "https://github.com/confluentinc/confluent-kafka-python",
+  "version": "v2.12.2",
+  "wheel_build": true,
+  "package_dir": "c/confluent-kafka-python",
+  "default_branch": "master",
+  "build_script": "confluent-kafka-python.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "large",
+  "*": {
+    "build_script": "confluent-kafka-python.sh"
+  }
+}

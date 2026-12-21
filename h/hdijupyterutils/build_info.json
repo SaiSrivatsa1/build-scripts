@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "hdijupyterutils",
+  "language": "python",
+  "github_url": "https://github.com/jupyter-incubator/sparkmagic",
+  "version": "0.22.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "h/hdijupyterutils",
+  "default_branch": "master",
+  "build_script": "hdijupyterutils.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "hdijupyterutils.sh"
+  }
+}

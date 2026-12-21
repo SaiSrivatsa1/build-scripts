@@ -13,7 +13,7 @@
 #   PROVIDES_ARTIFACT="mylib"           # This script builds an artifact
 #   BUILD_DEPS="protobuf:v25.3 hdf5"    # This script needs artifacts
 #
-# See templates/docs/NATIVE_DEPENDENCIES.md for full documentation.
+# See v2-templates/docs/NATIVE_DEPENDENCIES.md for full documentation.
 # =============================================================================
 
 # ARTIFACT_WORKSPACE is set by the execution engine to a shared location

@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "libxml2",
+  "language": "python",
+  "github_url": "https://github.com/GNOME/libxml2",
+  "version": "v2.14.4",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "l/libxml2",
+  "default_branch": "master",
+  "build_script": "libxml2.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "libxml2",
+  "*": {
+    "build_script": "libxml2.sh"
+  }
+}

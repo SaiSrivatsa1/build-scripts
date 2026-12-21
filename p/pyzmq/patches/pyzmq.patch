@@ -1,0 +1,14 @@
+diff --git a/zmq/backend/cython/_zmq.py b/zmq/backend/cython/_zmq.py
+index 0ca1eaf..264c09f 100644
+--- a/zmq/backend/cython/_zmq.py
++++ b/zmq/backend/cython/_zmq.py
+@@ -344,7 +344,8 @@ class Frame:
+         if _gc is None:
+             from zmq.utils.garbage import gc as _gc
+ 
+-        hint: pointer(_zhint) = cast(pointer(_zhint), malloc(sizeof(_zhint)))
++        # checked upstream, not fixed in any release
++        hint = cast(pointer(_zhint), malloc(sizeof(_zhint)))
+         hint.id = _gc.store(data, self.tracker_event)
+         if not _gc._push_mutex:
+             hint.mutex = mutex_allocate()

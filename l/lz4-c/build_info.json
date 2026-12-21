@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "lz4-c",
+  "language": "python",
+  "github_url": "https://github.com/lz4/lz4",
+  "version": "v1.9.4",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "l/lz4-c",
+  "default_branch": "dev",
+  "build_script": "lz4-c.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "lz4-c",
+  "*": {
+    "build_script": "lz4-c.sh"
+  }
+}

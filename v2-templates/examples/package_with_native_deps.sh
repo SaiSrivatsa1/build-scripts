@@ -16,7 +16,7 @@
 # Notes:
 #   - This is an EXAMPLE script demonstrating the native dependency pattern
 #   - Shows how to use pre-built native C/C++ dependencies (artifacts)
-#   - See templates/docs/NATIVE_DEPENDENCIES.md for full documentation
+#   - See v2-templates/docs/NATIVE_DEPENDENCIES.md for full documentation
 #
 # Complexity: Level 4 (native dependencies)
 #   - Requires protobuf built from source
@@ -41,7 +41,7 @@ PACKAGE_URL="https://github.com/example/package"
 
 # =============================================================================
 # Artifact Declaration (runtime)
-# These variables trigger templates/lib/artifacts.sh to be sourced.
+# These variables trigger v2-templates/lib/artifacts.sh to be sourced.
 # The same values should also be in build_info.json for the preprocessor.
 # =============================================================================
 BUILD_DEPS="protobuf:v25.3"

@@ -1,0 +1,19 @@
+
+{
+  "maintainer": "Aritrika Ghosh",
+  "package_name": "filelock",
+  "language": "python",
+  "github_url": "https://github.com/tox-dev/filelock",
+  "version": "3.18.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "f/filelock",
+  "default_branch": "main",
+  "build_script": "filelock.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "filelock.sh"
+  }
+} 

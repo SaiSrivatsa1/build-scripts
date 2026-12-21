@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "aiosignal",
+  "language": "python",
+  "github_url": "https://github.com/aio-libs/aiosignal",
+  "version": "v1.4.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "a/aiosignal",
+  "default_branch": "master",
+  "build_script": "aiosignal.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "aiosignal.sh"
+  }
+}

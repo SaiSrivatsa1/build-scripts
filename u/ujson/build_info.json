@@ -1,0 +1,17 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "ujson",
+  "language": "python",
+  "github_url": "https://github.com/ultrajson/ultrajson",
+  "version": "5.10.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "u/ujson",
+  "default_branch": "main",
+  "build_script": "ujson.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {"build_script": "ujson.sh"}
+}

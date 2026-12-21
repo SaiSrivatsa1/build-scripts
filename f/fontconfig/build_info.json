@@ -1,0 +1,20 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "fontconfig",
+  "language": "python",
+  "github_url": "https://gitlab.freedesktop.org/fontconfig/fontconfig",
+  "version": "2.16.2",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "f/fontconfig",
+  "default_branch": "main",
+  "build_script": "fontconfig.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "fontconfig",
+  "*": {
+    "build_script": "fontconfig.sh"
+  }
+}

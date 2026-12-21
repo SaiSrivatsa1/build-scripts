@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "astunparse",
+  "language": "python",
+  "github_url": "https://github.com/simonpercivall/astunparse",
+  "version": "v1.6.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "a/astunparse",
+  "default_branch": "master",
+  "build_script": "astunparse.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "astunparse.sh"
+  }
+}

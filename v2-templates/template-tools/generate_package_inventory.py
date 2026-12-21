@@ -94,7 +94,7 @@ def find_build_info_files(base_dir: Path) -> list[Path]:
     results = []
     for root, dirs, files in os.walk(base_dir):
         # Skip hidden directories and common non-package dirs
-        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('templates', 'docs', '__pycache__')]
+        dirs[:] = [d for d in dirs if not d.startswith('.') and d not in ('v2-templates', 'docs', '__pycache__')]
 
         if 'build_info.json' in files:
             results.append(Path(root) / 'build_info.json')
@@ -118,7 +118,7 @@ def detect_template_from_script(script_path: Path) -> Optional[str]:
 
     Looks for patterns like:
         source "${SCRIPT_DIR}/../../v2-templates/python.sh"
-        source "$SCRIPT_DIR/../../templates/base.sh"
+        source "$SCRIPT_DIR/../../v2-templates/base.sh"
     """
     if not script_path.exists():
         return None
@@ -130,12 +130,12 @@ def detect_template_from_script(script_path: Path) -> Optional[str]:
         return None
 
     # Look for template source patterns
-    # Match: source "...templates/XXX.sh" or source '...templates/XXX.sh'
+    # Match: source "...v2-templates/XXX.sh" or source '...v2-templates/XXX.sh'
     patterns = [
-        r'source\s+["\'].*?/templates/(\w+\.sh)["\']',
-        r'source\s+\$\{?SCRIPT_DIR\}?.*?/templates/(\w+\.sh)',
-        r'\.\s+["\'].*?/templates/(\w+\.sh)["\']',
-        r'\.\s+\$\{?SCRIPT_DIR\}?.*?/templates/(\w+\.sh)',
+        r'source\s+["\'].*?/v2-templates/(\w+\.sh)["\']',
+        r'source\s+\$\{?SCRIPT_DIR\}?.*?/v2-templates/(\w+\.sh)',
+        r'\.\s+["\'].*?/v2-templates/(\w+\.sh)["\']',
+        r'\.\s+\$\{?SCRIPT_DIR\}?.*?/v2-templates/(\w+\.sh)',
     ]
 
     for pattern in patterns:

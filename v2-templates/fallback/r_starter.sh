@@ -56,4 +56,4 @@ SLES_DEP_PKGS="git gcc gcc-c++ gcc-fortran make wget R-core R-core-devel libcurl
 # =============================================================================
 # Execute the build
 # =============================================================================
-source "${SCRIPT_DIR}/../templates/r.sh"
+source "${SCRIPT_DIR}/../v2-templates/r.sh"

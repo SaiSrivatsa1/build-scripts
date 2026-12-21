@@ -55,4 +55,4 @@ SLES_DEP_PKGS="git gcc gcc-c++ make ruby ruby-devel rubygem-rake libffi-devel li
 # =============================================================================
 # Execute the build
 # =============================================================================
-source "${SCRIPT_DIR}/../templates/ruby.sh"
+source "${SCRIPT_DIR}/../v2-templates/ruby.sh"

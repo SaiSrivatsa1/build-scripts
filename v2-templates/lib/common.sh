@@ -2,7 +2,7 @@
 # =============================================================================
 # common.sh - Core variables and functions for all build scripts
 # =============================================================================
-# This file should be sourced by all build script templates.
+# This file should be sourced by all build script v2-templates.
 # It provides common functionality for OS detection, output handling,
 # and shared configuration variables.
 #

@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "debugpy",
+  "language": "python",
+  "github_url": "https://github.com/Microsoft/debugpy",
+  "version": "v1.8.13",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "d/debugpy",
+  "default_branch": "main",
+  "build_script": "debugpy.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "debugpy.sh"
+  }
+}

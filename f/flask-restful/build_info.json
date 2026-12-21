@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "flask-restful",
+  "language": "python",
+  "github_url": "https://github.com/flask-restful/flask-restful",
+  "version": "0.3.9",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "f/flask-restful",
+  "default_branch": "master",
+  "build_script": "flask-restful.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "flask-restful.sh"
+  }
+}

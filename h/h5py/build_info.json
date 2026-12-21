@@ -1,0 +1,22 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "h5py",
+  "language": "python",
+  "github_url": "https://github.com/h5py/h5py",
+  "version": "3.14.0",
+  "wheel_build": true,
+  "resource_class": "light",
+  "package_dir": "h/h5py",
+  "default_branch": "master",
+  "build_script": "h5py.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "build_deps": [
+    "hdf5"
+  ],
+  "*": {
+    "build_script": "h5py.sh"
+  }
+}

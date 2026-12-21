@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "zstd",
+  "language": "python",
+  "github_url": "https://github.com/facebook/zstd",
+  "version": "v1.5.5",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "z/zstd",
+  "default_branch": "dev",
+  "build_script": "zstd.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "zstd",
+  "*": {
+    "build_script": "zstd.sh"
+  }
+}

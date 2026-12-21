@@ -1,0 +1,62 @@
+diff --git a/src/confluent_kafka/src/Producer.c b/src/confluent_kafka/src/Producer.c
+index e7621015..ce81add5 100644
+--- a/src/confluent_kafka/src/Producer.c
++++ b/src/confluent_kafka/src/Producer.c
+@@ -808,7 +808,14 @@ static void *Producer_purge (Handle *self, PyObject *args,
+         rd_kafka_resp_err_t err;
+         static char *kws[] = { "in_queue", "in_flight", "blocking", NULL};
+ 
+-        if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|bbb", kws,
++        /* Use "p" (bool predicate -> int), not "b" (one byte): the targets are
++         * 4-byte ints, so "b" stores a single byte, which lands on the low byte
++         * on little-endian but the high byte on big-endian. There the flags,
++         * pre-initialised to 1, could never be cleared, so e.g. in_queue=False
++         * was ignored and the queue was purged anyway. Fix matches upstream
++         * commit 370a8311 ("Fix Producer.purge() ignoring boolean flags on
++         * big-endian platforms"). */
++        if (!PyArg_ParseTupleAndKeywords(args, kwargs, "|ppp", kws,
+                                          &in_queue, &in_flight, &blocking))
+                 return NULL;
+         if (in_queue)
+diff --git a/src/confluent_kafka/src/AdminTypes.c b/src/confluent_kafka/src/AdminTypes.c
+index da1faa35..7f2848e0 100644
+--- a/src/confluent_kafka/src/AdminTypes.c
++++ b/src/confluent_kafka/src/AdminTypes.c
+@@ -67,6 +67,7 @@ static int NewTopic_init (PyObject *self0, PyObject *args,
+                           PyObject *kwargs) {
+         NewTopic *self = (NewTopic *)self0;
+         const char *topic;
++        PyObject *replica_assignment = NULL, *config = NULL;
+         static char *kws[] = { "topic",
+                                "num_partitions",
+                                "replication_factor",
+@@ -82,21 +83,23 @@ static int NewTopic_init (PyObject *self0, PyObject *args,
+         if (!PyArg_ParseTupleAndKeywords(args, kwargs, "s|iiOO", kws,
+                                          &topic, &self->num_partitions,
+                                          &self->replication_factor,
+-                                         &self->replica_assignment,
+-                                         &self->config))
++                                         &replica_assignment,
++                                         &config))
+                 return -1;
+ 
+ 
+ 
+-        if (self->config) {
+-                if (!PyDict_Check(self->config)) {
++        if (config) {
++                if (!PyDict_Check(config)) {
+                         PyErr_SetString(PyExc_TypeError,
+                                         "config must be a dict of strings");
+                         return -1;
+                 }
+-                Py_INCREF(self->config);
++                Py_INCREF(config);
++                self->config = config;
+         }
+ 
+-        Py_XINCREF(self->replica_assignment);
++        Py_XINCREF(replica_assignment);
++        self->replica_assignment = replica_assignment;
+ 
+         self->topic = strdup(topic);

@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "async-timeout",
+  "language": "python",
+  "github_url": "https://github.com/aio-libs/async-timeout",
+  "version": "v4.0.2",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "a/async-timeout",
+  "default_branch": "master",
+  "build_script": "async-timeout.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "async-timeout.sh"
+  }
+}

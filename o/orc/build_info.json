@@ -1,0 +1,23 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "orc",
+  "language": "python",
+  "github_url": "https://github.com/apache/orc",
+  "version": "v2.0.1",
+  "wheel_build": true,
+  "package_dir": "o/orc",
+  "default_branch": "main",
+  "build_script": "orc.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "orc",
+  "build_deps": [
+    "protobuf:v3.20.2"
+  ],
+  "*": {
+    "build_script": "orc.sh"
+  }
+}
