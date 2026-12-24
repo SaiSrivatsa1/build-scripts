@@ -1,0 +1,67 @@
+diff --git a/markdown/htmlparser.py b/markdown/htmlparser.py
+index 33b918d..f129149 100644
+--- a/markdown/htmlparser.py
++++ b/markdown/htmlparser.py
+@@ -34,6 +34,9 @@ if TYPE_CHECKING:  # pragma: no cover
+     from markdown import Markdown
+ 
+ 
++# Backport upstream comment handling for updated CPython HTMLParser.
++commentclose = re.compile(r'--!?>')
++
+ # Import a copy of the html.parser lib as `htmlparser` so we can monkeypatch it.
+ # Users can still do `from html import parser` and get the default behavior.
+ spec = importlib.util.find_spec('html.parser')
+@@ -66,6 +69,21 @@ htmlparser.locatestarttagend_tolerant = re.compile(r"""
+   \s*                                 # trailing whitespace
+ """, re.VERBOSE)
+ 
++htmlparser.locatetagend = re.compile(r"""
++  [a-zA-Z][^`\t\n\r\f />]*           # tag name
++  [\t\n\r\f /]*                     # optional whitespace before attribute name
++  (?:(?<=['"\t\n\r\f /])[^`\t\n\r\f />][^\t\n\r\f /=>]*  # attribute name
++    (?:=                            # value indicator
++      (?:'[^']*'                    # LITA-enclosed value
++        |"[^"]*"                    # LIT-enclosed value
++        |(?!['"])[^>\t\n\r\f ]*     # bare value
++       )
++     )?
++    [\t\n\r\f /]*                   # possibly followed by a space
++   )*
++   >?
++""", re.VERBOSE)
++
+ # Match a blank line at the start of a block of text (two newlines).
+ # The newlines may be preceded by additional whitespace.
+ blank_line_re = re.compile(r'^([ ]*\n){2}')
+@@ -269,6 +287,20 @@ class HTMLExtractor(htmlparser.HTMLParser):
+         self.handle_data('<?')
+         return i + 2
+ 
++    # Internal -- parse comment, return length or -1 if not terminated
++    # see https://html.spec.whatwg.org/multipage/parsing.html#comment-start-state
++    def parse_comment(self, i, report=True):
++        rawdata = self.rawdata
++        assert rawdata.startswith('<!--', i), 'unexpected call to parse_comment()'
++        match = commentclose.search(rawdata, i+4)
++        if not match:
++            self.handle_data('<')
++            return i + 1
++        if report:
++            j = match.start()
++            self.handle_comment(rawdata[i+4: j])
++        return match.end()
++
+     def parse_html_declaration(self, i: int) -> int:
+         if self.at_line_start() or self.intail:
+             return super().parse_html_declaration(i)
+@@ -300,7 +332,8 @@ class HTMLExtractor(htmlparser.HTMLParser):
+         self.__starttag_text = None
+         endpos = self.check_for_whole_start_tag(i)
+         if endpos < 0:
+-            return endpos
++            self.handle_data(self.rawdata[i:i + 1])
++            return i + 1
+         rawdata = self.rawdata
+         self.__starttag_text = rawdata[i:endpos]
+ 

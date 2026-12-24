@@ -1,0 +1,36 @@
+diff --git a/thirdparty/libtiff/tif_config.h.cmake.in b/thirdparty/libtiff/tif_config.h.cmake.in
+index 9ddc3498..69f38a5a 100644
+--- a/thirdparty/libtiff/tif_config.h.cmake.in
++++ b/thirdparty/libtiff/tif_config.h.cmake.in
+@@ -240,9 +240,8 @@
+ #  define WORDS_BIGENDIAN 1
+ # endif
+ #else
+-# ifndef WORDS_BIGENDIAN
+-#  undef WORDS_BIGENDIAN
+-# endif
++/* s390x-only: no upstream fix (checked openjpeg v2.5.0); retire when openjpeg enables WORDS_BIGENDIAN on big-endian */
++#cmakedefine WORDS_BIGENDIAN 1
+ #endif
+ 
+ /* Number of bits in a file offset, on hosts where this is settable. */
+diff --git a/thirdparty/libtiff/tiffconf.h.cmake.in b/thirdparty/libtiff/tiffconf.h.cmake.in
+index 6b8d9e5f..c9c3bee2 100644
+--- a/thirdparty/libtiff/tiffconf.h.cmake.in
++++ b/thirdparty/libtiff/tiffconf.h.cmake.in
+@@ -53,11 +53,13 @@
+ #define HAVE_IEEEFP 1
+ 
+ /* Set the native cpu bit order (FILLORDER_LSB2MSB or FILLORDER_MSB2LSB) */
+-#define HOST_FILLORDER FILLORDER_LSB2MSB
++/* s390x-only: no upstream fix (checked openjpeg v2.5.0); retire when openjpeg fills these from CMake's HOST_FILLORDER/HOST_BIGENDIAN */
++#define HOST_FILLORDER @HOST_FILLORDER@
+ 
+ /* Native cpu byte order: 1 if big-endian (Motorola) or 0 if little-endian
+    (Intel) */
+-#define HOST_BIGENDIAN 0
++/* s390x-only: no upstream fix (checked openjpeg v2.5.0); retire when openjpeg fills these from CMake's HOST_FILLORDER/HOST_BIGENDIAN */
++#define HOST_BIGENDIAN @HOST_BIGENDIAN@
+ 
+ /* Support CCITT Group 3 & 4 algorithms */
+ #define CCITT_SUPPORT 1

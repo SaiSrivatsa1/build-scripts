@@ -1,11 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "fastavro",
+  "language": "python",
   "github_url": "https://github.com/fastavro/fastavro",
   "version": "1.11.1",
-  "git_tag": "1.11.1",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "f/fastavro",
   "default_branch": "master",
   "build_script": "fastavro.sh",

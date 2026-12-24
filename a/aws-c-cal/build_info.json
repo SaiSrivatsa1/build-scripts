@@ -1,0 +1,18 @@
+{
+  "maintainer": "Purva",
+  "package_name": "aws-c-cal",
+  "github_url": "https://github.com/awslabs/aws-c-cal",
+  "version": "v0.5.20",
+  "language": "c",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "a/aws-c-cal",
+  "default_branch": "main",
+  "build_script": "aws-c-cal.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "aws-c-cal.sh"
+  }
+}

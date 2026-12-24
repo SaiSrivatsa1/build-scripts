@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "requests-kerberos",
+  "language": "python",
+  "github_url": "https://github.com/requests/requests-kerberos",
+  "version": "v0.15.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "r/requests-kerberos",
+  "default_branch": "main",
+  "build_script": "requests-kerberos.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "requests-kerberos.sh"
+  }
+}

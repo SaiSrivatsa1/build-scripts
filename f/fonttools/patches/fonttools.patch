@@ -1,0 +1,64 @@
+diff --git a/Tests/misc/loggingTools_test.py b/Tests/misc/loggingTools_test.py
+index feccd7b3c..ec356e441 100644
+--- a/Tests/misc/loggingTools_test.py
++++ b/Tests/misc/loggingTools_test.py
+@@ -179,5 +179,5 @@ def test_LogMixin():
+     assert hasattr(b, "log")
+     assert isinstance(a.log, logging.Logger)
+     assert isinstance(b.log, logging.Logger)
+-    assert a.log.name == "loggingTools_test.A"
+-    assert b.log.name == "loggingTools_test.B"
++    assert a.log.name == f"{__name__}.A"
++    assert b.log.name == f"{__name__}.B"
+diff --git a/Tests/ttLib/tables/_v_m_t_x_test.py b/Tests/ttLib/tables/_v_m_t_x_test.py
+index 9b8fcb7ac..21bc53840 100644
+--- a/Tests/ttLib/tables/_v_m_t_x_test.py
++++ b/Tests/ttLib/tables/_v_m_t_x_test.py
+@@ -1,5 +1,5 @@
+ from fontTools.ttLib.tables._v_m_t_x import table__v_m_t_x
+-import _h_m_t_x_test
++from . import _h_m_t_x_test
+ import unittest
+ 
+ 
+diff --git a/Tests/ttLib/ttFont_test.py b/Tests/ttLib/ttFont_test.py
+index 2203b4d9c..499f4de01 100644
+--- a/Tests/ttLib/ttFont_test.py
++++ b/Tests/ttLib/ttFont_test.py
+@@ -51,7 +51,7 @@ def test_registerCustomTableClass():
+     font.save(f)
+     f.seek(0)
+     assert font[TABLETAG].data == b"\x00\x01\xff"
+-    registerCustomTableClass(TABLETAG, "ttFont_test", "CustomTableClass")
++    registerCustomTableClass(TABLETAG, __name__, "CustomTableClass")
+     try:
+         font = TTFont(f)
+         assert font[TABLETAG].numbers == [0, 1, 255]
+@@ -61,7 +61,7 @@ def test_registerCustomTableClass():
+ 
+ 
+ def test_registerCustomTableClassStandardName():
+-    registerCustomTableClass(TABLETAG, "ttFont_test")
++    registerCustomTableClass(TABLETAG, __name__)
+     try:
+         font = TTFont()
+         font[TABLETAG] = newTable(TABLETAG)
+diff --git a/requirements.txt b/requirements.txt
+index 8a834edd2..9a6775489 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -8,10 +8,13 @@ scipy==1.14.1; platform_python_implementation != "PyPy" and python_version >= '3
+ munkres==1.1.4; platform_python_implementation == "PyPy"
+ zopfli==0.2.3.post1
+ fs==2.4.16
+-skia-pathops==0.8.0.post2; platform_python_implementation != "PyPy"
++skia-pathops==0.8.0.post2; platform_python_implementation != "PyPy" and platform_machine != "s390x"
+ # this is only required to run Tests/cu2qu/{ufo,cli}_test.py
+ ufoLib2==0.17.0
+ ufo2ft==3.3.1
++# cffsubr bundles afdko which uses setuptools_scm incompatible with current
++# setuptools on s390x; exclude it so the requirements install succeeds
++cffsubr==0.4.0; platform_machine != "s390x"
+ pyobjc==10.3.2; sys_platform == "darwin"
+ freetype-py==2.5.1
+ uharfbuzz==0.43.0

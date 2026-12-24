@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "shellingham",
+  "language": "python",
+  "github_url": "https://github.com/sarugaku/shellingham",
+  "version": "1.5.4",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "s/shellingham",
+  "default_branch": "master",
+  "build_script": "shellingham.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "shellingham.sh"
+  }
+}

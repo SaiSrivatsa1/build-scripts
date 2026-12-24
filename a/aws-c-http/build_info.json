@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "aws-c-http",
+  "language": "python",
+  "github_url": "https://github.com/awslabs/aws-c-http",
+  "version": "v0.6.25",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "a/aws-c-http",
+  "default_branch": "main",
+  "build_script": "aws-c-http.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "aws-c-http.sh"
+  }
+}

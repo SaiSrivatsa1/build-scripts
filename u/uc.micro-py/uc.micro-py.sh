@@ -4,6 +4,7 @@
 # Version       : 1.0.1
 # Source repo   : https://github.com/tsutsu3/uc.micro-py
 # Language      : Python
+# Tested on     : UBI 9.6
 # Script License: Apache License, Version 2 or later
 # Maintainer    : Niyam Siwach <niyam@ibm.com>
 #

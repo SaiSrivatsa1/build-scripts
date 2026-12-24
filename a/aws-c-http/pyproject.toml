@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aws-c-http"
+dynamic = ["version"]
+description = "Native aws-c-http C library (C99 implementation of the HTTP/1.1 and HTTP/2 specifications)"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Pranjal-Patidar1", email = "pranjal.patidar1@ibm.com" }]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C",
+]
+
+[project.urls]
+Homepage = "https://github.com/awslabs/aws-c-http"
+
+[tool.setuptools.package-dir]
+"" = "python_package"
+
+[tool.setuptools.packages.find]
+where = ["python_package"]
+
+[tool.distutils.bdist_wheel]
+universal = false

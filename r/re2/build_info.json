@@ -1,0 +1,23 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "re2",
+  "language": "python",
+  "github_url": "https://github.com/google/re2/",
+  "version": "2024-07-02",
+  "wheel_build": true,
+  "package_dir": "r/re2",
+  "default_branch": "main",
+  "build_script": "re2.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "re2",
+  "build_deps": [
+    "abseil-cpp"
+  ],
+  "*": {
+    "build_script": "re2.sh"
+  }
+}

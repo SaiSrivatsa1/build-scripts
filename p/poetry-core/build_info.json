@@ -1,0 +1,19 @@
+{
+  "maintainer": "kuncha.mahesh@ibm.com",
+  "package_name": "poetry-core",
+  "language": "python",
+  "github_url": "https://github.com/python-poetry/poetry-core",
+  "version": "2.3.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "p/poetry-core",
+  "default_branch": "main",
+  "build_script": "poetry-core.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "poetry-core.sh"
+  }
+}

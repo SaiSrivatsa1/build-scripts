@@ -1,0 +1,19 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "markdown",
+  "language": "python",
+  "github_url": "https://github.com/Python-Markdown/markdown",
+  "version": "3.7",
+  "wheel_build": true,
+  "package_dir": "m/markdown",
+  "default_branch": "master",
+  "build_script": "markdown.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "resource_class": "light",
+  "v2-enabled": true,
+  "*": {
+    "build_script": "markdown.sh"
+  }
+}

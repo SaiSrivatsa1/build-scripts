@@ -1,0 +1,20 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "simdjson",
+  "language": "python",
+  "github_url": "https://github.com/simdjson/simdjson",
+  "version": "v3.10.1",
+  "wheel_build": true,
+  "package_dir": "s/simdjson",
+  "default_branch": "master",
+  "build_script": "simdjson.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "simdjson",
+  "*": {
+    "build_script": "simdjson.sh"
+  }
+}

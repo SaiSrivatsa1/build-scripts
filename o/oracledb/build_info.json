@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "oracledb",
+  "language": "python",
+  "github_url": "https://github.com/oracle/python-oracledb",
+  "version": "2.2.1",
+  "v2-enabled": true,
+  "wheel_build": true,
+  "resource_class": "medium",
+  "package_dir": "o/oracledb",
+  "default_branch": "main",
+  "build_script": "oracledb.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "oracledb.sh"
+  }
+}

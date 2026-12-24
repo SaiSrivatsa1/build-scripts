@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "watchfiles",
+  "language": "python",
+  "github_url": "https://github.com/samuelcolvin/watchfiles",
+  "version": "v1.1.1",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "w/watchfiles",
+  "default_branch": "main",
+  "build_script": "watchfiles.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "watchfiles.sh"
+  }
+}

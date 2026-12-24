@@ -1,0 +1,23 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "tensorflow",
+  "language": "python",
+  "github_url": "https://github.com/tensorflow/tensorflow",
+  "version": "v2.18.1",
+  "wheel_build": true,
+  "package_dir": "t/tensorflow",
+  "default_branch": "master",
+  "build_script": "tensorflow.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "heavy",
+  "provides_artifact": "tensorflow",
+  "build_deps": [
+    "hdf5"
+  ],
+  "*": {
+    "build_script": "tensorflow.sh"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "psycopg2",
+  "language": "python",
+  "github_url": "https://github.com/psycopg/psycopg2.git",
+  "version": "2.9.11",
+  "wheel_build": true,
+  "package_dir": "p/psycopg2",
+  "default_branch": "master",
+  "build_script": "psycopg2.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "*": {
+    "build_script": "psycopg2.sh"
+  }
+}

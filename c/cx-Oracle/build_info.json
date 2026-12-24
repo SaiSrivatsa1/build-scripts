@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "cx-Oracle",
+  "language": "python",
+  "github_url": "https://github.com/oracle/python-cx_Oracle",
+  "version": "8.3.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "c/cx-Oracle",
+  "default_branch": "main",
+  "build_script": "cx-Oracle.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "8.*.*": {
+    "build_script": "cx-Oracle.sh"
+  }
+}

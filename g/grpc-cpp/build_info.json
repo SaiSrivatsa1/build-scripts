@@ -1,16 +1,20 @@
 {
-  "maintainer": "Sankalp",
+  "maintainer": "viddya.k@ibm.com",
   "package_name": "grpc-cpp",
-  "github_url": "https://github.com/grpc/grpc",
-  "version": "v1.68.0",
-  "wheel_build" : true,
+  "language": "python",
+  "github_url": "https://github.com/grpc/grpc.git",
+  "version": "v1.54.3",
+  "wheel_build": true,
   "package_dir": "g/grpc-cpp",
-  "default_branch": "master",
-  "build_script": "grpc-cpp_ubi_9.3.sh",
+  "default_branch": "main",
+  "build_script": "grpc-cpp.sh",
   "docker_build": false,
   "validate_build_script": true,
-  "use_non_root_user": "false",
-  "*":{
-    "build_script":"grpc-cpp_ubi_9.3.sh"
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "grpc-cpp",
+  "*": {
+    "build_script": "grpc-cpp.sh"
   }
 }

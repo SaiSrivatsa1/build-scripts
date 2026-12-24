@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "kubernetes",
+  "language": "python",
+  "github_url": "https://github.com/kubernetes-client/python",
+  "version": "v35.0.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "k/kubernetes",
+  "default_branch": "master",
+  "build_script": "kubernetes.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "kubernetes.sh"
+  }
+}

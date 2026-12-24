@@ -1,11 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "multidict",
+  "language": "python",
   "github_url": "https://github.com/aio-libs/multidict",
   "version": "v6.3.2",
-  "git_tag": "v6.3.2",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "m/multidict",
   "default_branch": "master",
   "build_script": "multidict.sh",

@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "blinker",
+  "language": "python",
+  "github_url": "https://github.com/pallets-eco/blinker",
+  "version": "1.6.2",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "b/blinker",
+  "default_branch": "main",
+  "build_script": "blinker.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "blinker.sh"
+  }
+}

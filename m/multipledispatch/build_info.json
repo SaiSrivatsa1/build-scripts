@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "multipledispatch",
+  "language": "python",
+  "github_url": "https://github.com/mrocklin/multipledispatch",
+  "version": "0.6.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "m/multipledispatch",
+  "default_branch": "main",
+  "build_script": "multipledispatch.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "multipledispatch.sh"
+  }
+}

@@ -1,10 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "brotlipy",
+  "language": "python",
   "github_url": "https://github.com/python-hyper/brotlicffi",
   "version": "v0.7.0",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "b/brotlipy",
   "default_branch": "main",
   "build_script": "brotlipy.sh",

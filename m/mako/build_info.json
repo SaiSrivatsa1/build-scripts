@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "mako",
+  "language": "python",
+  "github_url": "https://github.com/sqlalchemy/mako",
+  "version": "rel_1_3_9",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "m/mako",
+  "default_branch": "main",
+  "build_script": "mako.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "mako.sh"
+  }
+}

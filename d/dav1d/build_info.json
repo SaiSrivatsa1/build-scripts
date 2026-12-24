@@ -1,0 +1,20 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "dav1d",
+  "language": "python",
+  "github_url": "https://code.videolan.org/videolan/dav1d",
+  "version": "1.2.1",
+  "wheel_build": true,
+  "package_dir": "d/dav1d",
+  "default_branch": "master",
+  "build_script": "dav1d.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "dav1d",
+  "*": {
+    "build_script": "dav1d.sh"
+  }
+}

@@ -1,0 +1,16 @@
+diff --git a/tests/test_types_extras.py b/tests/test_types_extras.py
+index 85c9b18b..c61a68cd 100755
+--- a/tests/test_types_extras.py
++++ b/tests/test_types_extras.py
+@@ -715,7 +715,10 @@ class AdaptTypeTestCase(ConnectingTestCase):
+                 select ctest1, ctest2
+                 from ctest1 inner join ctest2 on ctest1.id = ctest2.test_id
+                 order by ctest1.id, ctest2.label
+-            ) x group by ctest1;""")
++            ) x
++            group by ctest1
++            order by (ctest1).id
++        """)
+ 
+         r = curs.fetchone()
+         self.assertEqual(r[0], (1, 'test1'))

@@ -1,0 +1,20 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "openjpeg",
+  "language": "python",
+  "github_url": "https://github.com/uclouvain/openjpeg.git",
+  "version": "v2.5.0",
+  "wheel_build": true,
+  "package_dir": "o/openjpeg",
+  "default_branch": "master",
+  "build_script": "openjpeg.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "openjpeg",
+  "*": {
+    "build_script": "openjpeg.sh"
+  }
+}

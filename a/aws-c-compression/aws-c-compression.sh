@@ -95,10 +95,10 @@ custom_install() {
         cp "${INSTALL_PREFIX}/lib/libaws-c-common.so"* "${PAYLOAD_DIR}/" 2>/dev/null || true
 
     # Copy sidecar packaging files from script directory into source root
-    cp "${SCRIPT_DIR}/__init__.py"    "${PAYLOAD_DIR}/__init__.py"
-    cp "${SCRIPT_DIR}/setup.py"       "${SOURCE_DIR}/setup.py"
+    cp "${SCRIPT_DIR}/__init__.py"   "${PAYLOAD_DIR}/__init__.py"
+    cp "${SCRIPT_DIR}/setup.py"      "${SOURCE_DIR}/setup.py"
     cp "${SCRIPT_DIR}/pyproject.toml" "${SOURCE_DIR}/pyproject.toml"
-    cp "${SCRIPT_DIR}/MANIFEST.in"    "${SOURCE_DIR}/MANIFEST.in"
+    cp "${SCRIPT_DIR}/MANIFEST.in"   "${SOURCE_DIR}/MANIFEST.in"
 
     # -------------------------------------------------------------------------
     # 4. Build the wheel with python -m build (no isolated env — deps already

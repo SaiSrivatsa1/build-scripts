@@ -1,0 +1,20 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "libllvm",
+  "language": "python",
+  "github_url": "https://github.com/llvm/llvm-project",
+  "version": "llvmorg-14.0.6",
+  "wheel_build": true,
+  "package_dir": "l/libllvm",
+  "default_branch": "main",
+  "build_script": "libllvm.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "heavy",
+  "provides_artifact": "libllvm",
+  "*": {
+    "build_script": "libllvm.sh"
+  }
+}

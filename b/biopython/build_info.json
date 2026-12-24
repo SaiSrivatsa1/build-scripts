@@ -1,11 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "biopython",
+  "language": "python",
   "github_url": "https://github.com/biopython/biopython",
   "version": "biopython-178",
-  "git_tag": "biopython-178",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "b/biopython",
   "default_branch": "master",
   "build_script": "biopython.sh",

@@ -1,0 +1,15 @@
+diff --git a/skimage/io/_plugins/pil_plugin.py b/skimage/io/_plugins/pil_plugin.py
+index 659f6f430..4d85b2319 100644
+--- a/skimage/io/_plugins/pil_plugin.py
++++ b/skimage/io/_plugins/pil_plugin.py
+@@ -184,6 +184,10 @@ def ndarray_to_pil(arr, format_str=None):
+         mode = 'L'
+         mode_base = 'L'
+ 
++    if mode == 'I;16':
++        # s390x-only: no upstream fix (checked scikit-image v0.25.2); retire when PIL raw mode I;16 supports big-endian
++        arr = arr.astype('<u2', copy=False)
++
+     try:
+         array_buffer = arr.tobytes()
+     except AttributeError:

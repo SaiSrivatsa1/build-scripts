@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "blosc",
+  "language": "python",
+  "github_url": "https://github.com/Blosc/c-blosc",
+  "version": "v1.21.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "b/blosc",
+  "default_branch": "main",
+  "build_script": "blosc.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "blosc.sh"
+  }
+}

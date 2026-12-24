@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "distlib",
+  "language": "python",
+  "github_url": "https://github.com/pypa/distlib",
+  "version": "0.4.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "d/distlib",
+  "default_branch": "master",
+  "build_script": "distlib.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "0.4.3": {
+    "build_script": "distlib.sh"
+  }
+}

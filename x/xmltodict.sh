@@ -23,4 +23,4 @@ RH_DEP_PKGS=""
 DEB_DEP_PKGS=""
 SLES_DEP_PKGS=""
 
-source "${SCRIPT_DIR}/../../v2-templates/python.sh"
+source "${SCRIPT_DIR}/../../v2-v2-templates/python.sh"

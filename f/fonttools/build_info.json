@@ -1,16 +1,19 @@
 {
-  "maintainer": "Sai Sindhuri",
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
   "package_name": "fonttools",
+  "language": "python",
   "github_url": "https://github.com/fonttools/fonttools",
   "version": "4.57.0",
-  "wheel_build" : true,
-  "default_branch": "master",
-  "package_dir": "f/fonttools/",
-  "build_script": "fonttools_ubi_9.7.sh",
+  "wheel_build": true,
+  "resource_class": "light",
+  "package_dir": "f/fonttools",
+  "default_branch": "main",
+  "build_script": "fonttools.sh",
   "docker_build": false,
   "validate_build_script": true,
   "use_non_root_user": false,
+  "v2-enabled": true,
   "*": {
-    "build_script": "fonttools_ubi_9.7.sh"
+    "build_script": "fonttools.sh"
   }
 }

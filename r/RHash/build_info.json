@@ -1,10 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "RHash",
+  "language": "python",
   "github_url": "https://github.com/rhash/RHash",
   "version": "v1.4.3",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "r/rhash",
   "default_branch": "master",
   "build_script": "rhash.sh",

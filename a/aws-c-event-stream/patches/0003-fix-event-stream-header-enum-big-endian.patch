@@ -1,0 +1,17 @@
+diff --git a/source/event_stream.c b/source/event_stream.c
+index 5486b35..da47826 100644
+--- a/source/event_stream.c
++++ b/source/event_stream.c
+@@ -249,9 +249,11 @@ int aws_event_stream_read_headers_from_buffer(
+         AWS_RETURN_ERROR_IF(
+             aws_byte_cursor_read(&buffer_cur, header.header_name, (size_t)header.header_name_len),
+             AWS_ERROR_EVENT_STREAM_BUFFER_LENGTH_MISMATCH);
++        uint8_t wire_header_type = 0;
+         AWS_RETURN_ERROR_IF(
+-            aws_byte_cursor_read_u8(&buffer_cur, (uint8_t *)&header.header_value_type),
++            aws_byte_cursor_read_u8(&buffer_cur, &wire_header_type),
+             AWS_ERROR_EVENT_STREAM_BUFFER_LENGTH_MISMATCH);
++        header.header_value_type = (enum aws_event_stream_header_value_type)wire_header_type;
+
+         switch (header.header_value_type) {
+             case AWS_EVENT_STREAM_HEADER_BOOL_FALSE:

@@ -1,0 +1,28 @@
+{
+  "maintainer": "Keerthana G R",
+  "package_name": "aws-c-mqtt",
+  "language": "python",
+  "github_url": "https://github.com/awslabs/aws-c-mqtt",
+  "version": "v0.7.13",
+  "wheel_build": true,
+  "package_dir": "a/aws-c-mqtt",
+  "default_branch": "main",
+  "build_script": "aws-c-mqtt.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "aws-c-mqtt",
+  "build_deps": [
+    "aws-c-cal",
+    "aws-c-common",
+    "aws-c-compression",
+    "aws-c-http",
+    "aws-c-io",
+    "s2n-tls"
+  ],
+  "*": {
+    "build_script": "aws-c-mqtt.sh"
+  }
+}

@@ -1,11 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "black",
+  "language": "python",
   "github_url": "https://github.com/psf/black",
   "version": "25.1.0",
-  "git_tag": "25.1.0",
   "wheel_build": false,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "b/black",
   "default_branch": "main",
   "build_script": "black.sh",

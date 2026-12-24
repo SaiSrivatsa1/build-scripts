@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "reportlab",
+  "language": "python",
+  "github_url": "https://github.com/MrBitBucket/reportlab-mirror",
+  "version": "4.0.9",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "r/reportlab",
+  "default_branch": "master",
+  "build_script": "reportlab.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "reportlab.sh"
+  }
+}

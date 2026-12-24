@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "aws-c-io",
+  "language": "python",
+  "github_url": "https://github.com/awslabs/aws-c-io",
+  "version": "v1.0.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "a/aws-c-io",
+  "default_branch": "main",
+  "build_script": "aws-c-io.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "aws-c-io.sh"
+  }
+}

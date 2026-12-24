@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blosc"
+dynamic = ["version"]
+description = "Native blosc C library (fast, compressed and persistent data stores)"
+requires-python = ">=3.10"
+license = "BSD-3-Clause"
+authors = [{ name = "Pranjal-Patidar1", email = "pranjal.patidar1@ibm.com" }]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C",
+]
+
+[project.urls]
+Homepage = "https://github.com/Blosc/c-blosc"
+
+[tool.setuptools.package-dir]
+"" = "python_package"
+
+[tool.setuptools.packages.find]
+where = ["python_package"]
+
+[tool.distutils.bdist_wheel]
+universal = false

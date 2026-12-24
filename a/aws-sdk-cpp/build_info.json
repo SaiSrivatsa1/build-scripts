@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "aws-sdk-cpp",
+  "language": "python",
+  "github_url": "https://github.com/awslabs/aws-sdk-cpp",
+  "version": "1.11.916",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "a/aws-sdk-cpp",
+  "default_branch": "main",
+  "build_script": "aws-sdk-cpp.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "aws-sdk-cpp.sh"
+  }
+}

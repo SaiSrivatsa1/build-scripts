@@ -1,0 +1,14 @@
+diff --git a/jnius/env.py b/jnius/env.py
+index ea12d82..b29225f 100644
+--- a/jnius/env.py
++++ b/jnius/env.py
+@@ -27,7 +27,8 @@ MACHINE2CPU = {
+     "armv7l": "arm",
+     "aarch64": "aarch64",
+     "sun4u": "sparcv9",
+-    "sun4v": "sparcv9"
++    "sun4v": "sparcv9",
++    "s390x": "s390x"
+ }
+ 
+ DEFAULT_PLATFORM = sys.platform

@@ -1,0 +1,19 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "scikit-image",
+  "language": "python",
+  "github_url": "https://github.com/scikit-image/scikit-image",
+  "version": "v0.25.2",
+  "wheel_build": true,
+  "package_dir": "s/scikit-image",
+  "default_branch": "main",
+  "build_script": "scikit-image.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "*": {
+    "build_script": "scikit-image.sh"
+  }
+}

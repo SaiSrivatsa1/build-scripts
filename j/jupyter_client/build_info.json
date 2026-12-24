@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "jupyter_client",
+  "language": "python",
+  "github_url": "https://github.com/jupyter/jupyter_client",
+  "version": "v8.6.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "j/jupyter_client",
+  "default_branch": "main",
+  "build_script": "jupyter_client.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "jupyter_client.sh"
+  }
+}

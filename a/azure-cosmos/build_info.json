@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "azure-cosmos",
+  "language": "python",
+  "github_url": "https://github.com/Azure/azure-sdk-for-python",
+  "version": "4.9.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "a/azure-cosmos",
+  "default_branch": "main",
+  "build_script": "azure-cosmos.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "azure-cosmos.sh"
+  }
+}

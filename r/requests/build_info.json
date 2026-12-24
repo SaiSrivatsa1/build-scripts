@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "requests",
+  "language": "python",
+  "github_url": "https://github.com/psf/requests",
+  "version": "v2.32.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "r/requests",
+  "default_branch": "main",
+  "build_script": "requests.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "requests.sh"
+  }
+}

@@ -1,0 +1,525 @@
+diff --git a/modules/dnn/src/onnx/onnx_graph_simplifier.cpp b/modules/dnn/src/onnx/onnx_graph_simplifier.cpp
+index 4b857ebc..35e0cf61 100644
+--- a/modules/dnn/src/onnx/onnx_graph_simplifier.cpp
++++ b/modules/dnn/src/onnx/onnx_graph_simplifier.cpp
+@@ -12,6 +12,8 @@
+ #include "onnx_graph_simplifier.hpp"
+ 
+ #include <opencv2/core/utils/logger.hpp>
++// s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps raw_data
++#include <algorithm>
+ #include <queue>
+ #include <limits>
+ 
+@@ -1406,7 +1408,13 @@ public:
+         auto attr = node_shape->mutable_attribute()->Mutable(0);
+         auto tensor = attr->mutable_t();
+         tensor->clear_raw_data();
+-        tensor->set_raw_data(std::string((const char*)(shape.data()), shape.size() * sizeof(int64_t)));
++        std::string raw((const char*)(shape.data()), shape.size() * sizeof(int64_t));
++#ifdef WORDS_BIGENDIAN
++        // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps raw_data
++        for (size_t i = 0; i < raw.size(); i += sizeof(int64_t))
++            std::reverse(raw.begin() + i, raw.begin() + i + sizeof(int64_t));
++#endif
++        tensor->set_raw_data(raw);
+     }
+ 
+ protected:
+@@ -1709,6 +1717,26 @@ Mat getMatFromTensor(const opencv_onnx::TensorProto& tensor_proto)
+         return Mat();
+ 
+     opencv_onnx::TensorProto_DataType datatype = tensor_proto.data_type();
++    // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps raw_data
++#ifdef WORDS_BIGENDIAN
++    std::string raw_data = tensor_proto.raw_data();
++    {
++        size_t elemSize = 1;
++        switch (datatype)
++        {
++        case opencv_onnx::TensorProto_DataType_FLOAT:
++        case opencv_onnx::TensorProto_DataType_INT32: elemSize = 4; break;
++        case opencv_onnx::TensorProto_DataType_FLOAT16: elemSize = 2; break;
++        case opencv_onnx::TensorProto_DataType_DOUBLE:
++        case opencv_onnx::TensorProto_DataType_INT64: elemSize = 8; break;
++        default: break;
++        }
++        for (size_t i = 0; elemSize > 1 && i + elemSize <= raw_data.size(); i += elemSize)
++            std::reverse(raw_data.begin() + i, raw_data.begin() + i + elemSize);
++    }
++#else
++    const std::string& raw_data = tensor_proto.raw_data();
++#endif
+     Mat blob;
+     std::vector<int> sizes;
+     for (int i = 0; i < tensor_proto.dims_size(); i++) {
+@@ -1723,7 +1751,7 @@ Mat getMatFromTensor(const opencv_onnx::TensorProto& tensor_proto)
+             Mat(sizes, CV_32FC1, (void*)field.data()).copyTo(blob);
+         }
+         else {
+-            char* val = const_cast<char*>(tensor_proto.raw_data().c_str());
++            char* val = const_cast<char*>(raw_data.c_str());
+             Mat(sizes, CV_32FC1, val).copyTo(blob);
+         }
+     }
+@@ -1756,13 +1784,13 @@ Mat getMatFromTensor(const opencv_onnx::TensorProto& tensor_proto)
+         }
+         else
+         {
+-            char* val = const_cast<char*>(tensor_proto.raw_data().c_str());
++            char* val = const_cast<char*>(raw_data.c_str());
+ #if CV_STRONG_ALIGNMENT
+             // Aligned pointer is required.
+             AutoBuffer<hfloat, 16> aligned_val;
+             if (!isAligned<sizeof(hfloat)>(val))
+             {
+-                size_t sz = tensor_proto.raw_data().size();
++                size_t sz = raw_data.size();
+                 aligned_val.allocate(divUp(sz, sizeof(hfloat)));
+                 memcpy(aligned_val.data(), val, sz);
+                 val = (char*)aligned_val.data();
+@@ -1778,14 +1806,14 @@ Mat getMatFromTensor(const opencv_onnx::TensorProto& tensor_proto)
+         if (!field.empty())
+             val = (char *)field.data();
+         else
+-            val = const_cast<char*>(tensor_proto.raw_data().c_str()); // sometime, the double will be stored at raw_data.
++            val = const_cast<char*>(raw_data.c_str()); // sometime, the double will be stored at raw_data.
+ 
+ #if CV_STRONG_ALIGNMENT
+         // Aligned pointer is required.
+         AutoBuffer<double, 16> aligned_val;
+         if (!isAligned<sizeof(double)>(val))
+         {
+-            size_t sz = tensor_proto.raw_data().size();
++            size_t sz = raw_data.size();
+             aligned_val.allocate(divUp(sz, sizeof(double)));
+             memcpy(aligned_val.data(), val, sz);
+             val = (char*)aligned_val.data();
+@@ -1802,7 +1830,7 @@ Mat getMatFromTensor(const opencv_onnx::TensorProto& tensor_proto)
+         }
+         else
+         {
+-            char* val = const_cast<char*>(tensor_proto.raw_data().c_str());
++            char* val = const_cast<char*>(raw_data.c_str());
+             Mat(sizes, CV_32SC1, val).copyTo(blob);
+         }
+     }
+@@ -1817,14 +1845,14 @@ Mat getMatFromTensor(const opencv_onnx::TensorProto& tensor_proto)
+         }
+         else
+         {
+-            const char* val = tensor_proto.raw_data().c_str();
++            const char* val = raw_data.c_str();
+ #if CV_STRONG_ALIGNMENT
+             // Aligned pointer is required: https://github.com/opencv/opencv/issues/16373
+             // this doesn't work: typedef int64_t CV_DECL_ALIGNED(1) unaligned_int64_t;
+             AutoBuffer<int64_t, 16> aligned_val;
+             if (!isAligned<sizeof(int64_t)>(val))
+             {
+-                size_t sz = tensor_proto.raw_data().size();
++                size_t sz = raw_data.size();
+                 aligned_val.allocate(divUp(sz, sizeof(int64_t)));
+                 memcpy(aligned_val.data(), val, sz);
+                 val = (const char*)aligned_val.data();
+@@ -1848,7 +1876,7 @@ Mat getMatFromTensor(const opencv_onnx::TensorProto& tensor_proto)
+         }
+         else
+         {
+-            char* val = const_cast<char*>(tensor_proto.raw_data().c_str());
++            char* val = const_cast<char*>(raw_data.c_str());
+             Mat(sizes, depth, val).convertTo(blob, CV_8S, 1.0, offset);
+         }
+     }
+diff --git a/modules/dnn/src/tensorflow/tf_graph_simplifier.cpp b/modules/dnn/src/tensorflow/tf_graph_simplifier.cpp
+index 45fcacbe..14153080 100644
+--- a/modules/dnn/src/tensorflow/tf_graph_simplifier.cpp
++++ b/modules/dnn/src/tensorflow/tf_graph_simplifier.cpp
+@@ -11,6 +11,8 @@
+ 
+ #include "../graph_simplifier.hpp"
+ #include "tf_graph_simplifier.hpp"
++// s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps tensor_content
++#include <algorithm>
+ #include <queue>
+ 
+ namespace cv { namespace dnn {
+@@ -873,7 +875,25 @@ void RemoveIdentityOps(tensorflow::GraphDef& net)
+ // NB: returned Mat::data pointer may be unaligned
+ Mat getTensorContentRef_(const tensorflow::TensorProto& tensor)
+ {
++#ifdef WORDS_BIGENDIAN
++    // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps tensor_content
++    std::string content = tensor.tensor_content();
++    {
++        size_t elemSize = 1;
++        switch (tensor.dtype())
++        {
++        case tensorflow::DT_FLOAT:
++        case tensorflow::DT_INT32: elemSize = 4; break;
++        case tensorflow::DT_DOUBLE: elemSize = 8; break;
++        case tensorflow::DT_HALF: elemSize = 2; break;
++        default: break;
++        }
++        for (size_t i = 0; elemSize > 1 && i + elemSize <= content.size(); i += elemSize)
++            std::reverse(content.begin() + i, content.begin() + i + elemSize);
++    }
++#else
+     const std::string& content = tensor.tensor_content();
++#endif
+     Mat m;
+     switch (tensor.dtype())
+     {
+@@ -944,6 +964,10 @@ Mat getTensorContentRef_(const tensorflow::TensorProto& tensor)
+             break;
+     }
+ 
++#ifdef WORDS_BIGENDIAN
++    if (!content.empty())
++        m = m.clone();
++#endif
+     return m;
+ }
+ 
+diff --git a/modules/dnn/src/tensorflow/tf_importer.cpp b/modules/dnn/src/tensorflow/tf_importer.cpp
+index 3e73037a..ef77a684 100644
+--- a/modules/dnn/src/tensorflow/tf_importer.cpp
++++ b/modules/dnn/src/tensorflow/tf_importer.cpp
+@@ -2964,7 +2964,15 @@ static void addConstNodes(tensorflow::GraphDef& net, std::map<String, int>& cons
+                                   rangeScale * cvRound(minVal / rangeScale));
+ 
+                 tensor->set_dtype(tensorflow::DT_FLOAT);
++#ifdef WORDS_BIGENDIAN
++                // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps tensor_content
++                std::string le((const char*)content.data, content.total() * content.elemSize1());
++                for (size_t i = 0; i + 4 <= le.size(); i += 4)
++                    std::reverse(le.begin() + i, le.begin() + i + 4);
++                tensor->set_tensor_content(le);
++#else
+                 tensor->set_tensor_content(content.data, content.total() * content.elemSize1());
++#endif
+ 
+                 net.mutable_node(tensorId)->set_name(name);
+                 CV_Assert(const_layers.insert(std::make_pair(name, tensorId)).second);
+diff --git a/modules/dnn/test/npy_blob.cpp b/modules/dnn/test/npy_blob.cpp
+index a966801a..f5aa9fd4 100644
+--- a/modules/dnn/test/npy_blob.cpp
++++ b/modules/dnn/test/npy_blob.cpp
+@@ -75,6 +75,10 @@ Mat blobFromNPY(const std::string& path)
+ 
+     unsigned short headerSize;
+     ifs.read((char*)&headerSize, sizeof(headerSize));
++#ifdef WORDS_BIGENDIAN
++    // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps npy_header
++    headerSize = (unsigned short)((headerSize >> 8) | (headerSize << 8));
++#endif
+ 
+     std::string header(headerSize, '*');
+     ifs.read(&header[0], header.size());
+@@ -87,6 +91,12 @@ Mat blobFromNPY(const std::string& path)
+     Mat blob(shape, CV_32F);
+     ifs.read((char*)blob.data, blob.total() * blob.elemSize());
+     CV_Assert((size_t)ifs.gcount() == blob.total() * blob.elemSize());
++#ifdef WORDS_BIGENDIAN
++    // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps npy_blob
++    uint32_t* words = (uint32_t*)blob.data;
++    for (size_t i = 0; i < blob.total(); i++)
++        words[i] = __builtin_bswap32(words[i]);
++#endif
+ 
+     return blob;
+ }
+diff --git a/modules/imgcodecs/src/grfmt_bmp.cpp b/modules/imgcodecs/src/grfmt_bmp.cpp
+index 9c765979..db0976eb 100644
+--- a/modules/imgcodecs/src/grfmt_bmp.cpp
++++ b/modules/imgcodecs/src/grfmt_bmp.cpp
+@@ -561,7 +561,8 @@ void  BmpDecoder::maskBGRA(uchar* des, const uchar* src, int num, bool alpha_req
+     int dest_stride = alpha_required ? 4 : 3;
+     for( int i = 0; i < num; i++, des += dest_stride, src += 4 )
+     {
+-        uint data = *((uint*)src);
++        // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream reads BMP pixels as little-endian
++        uint data = src[0] | (src[1] << 8) | (src[2] << 16) | ((uint)src[3] << 24);
+         des[0] = (uchar)(((m_rgba_mask[2] & data) >> m_rgba_bit_offset[2]) * m_rgba_scale_factor[2]);
+         des[1] = (uchar)(((m_rgba_mask[1] & data) >> m_rgba_bit_offset[1]) * m_rgba_scale_factor[1]);
+         des[2] = (uchar)(((m_rgba_mask[0] & data) >> m_rgba_bit_offset[0]) * m_rgba_scale_factor[0]);
+@@ -579,7 +580,8 @@ void  BmpDecoder::maskBGRAtoGray(uchar* des, const uchar* src, int num)
+ {
+     for( int i = 0; i < num; i++, des++, src += 4 )
+     {
+-        uint data = *((uint*)src);
++        // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream reads BMP pixels as little-endian
++        uint data = src[0] | (src[1] << 8) | (src[2] << 16) | ((uint)src[3] << 24);
+         int red = (uchar)(((m_rgba_mask[0] & data) >> m_rgba_bit_offset[0]) * m_rgba_scale_factor[0]);
+         int green = (uchar)(((m_rgba_mask[1] & data) >> m_rgba_bit_offset[1]) * m_rgba_scale_factor[1]);
+         int blue = (uchar)(((m_rgba_mask[2] & data) >> m_rgba_bit_offset[2]) * m_rgba_scale_factor[2]);
+diff --git a/modules/imgcodecs/src/grfmt_tiff.cpp b/modules/imgcodecs/src/grfmt_tiff.cpp
+index 3890df96..2bcebe3b 100644
+--- a/modules/imgcodecs/src/grfmt_tiff.cpp
++++ b/modules/imgcodecs/src/grfmt_tiff.cpp
+@@ -455,18 +455,19 @@ static void _unpack10To16(const uchar* src, const uchar* srcEnd, ushort* dst, us
+       (static_cast<size_t>(srcEnd-src)/srcElementsPerPacket),
+       (static_cast<size_t>(dstEnd-dst)/dstElementsPerPacket)
+     });
+-    union {
+-      uint64_t u64;
+-      uint8_t  u8[8];
+-    } buf = {0};
++    // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream replaces union trick
++    // The original union { uint64_t u64; uint8_t u8[8] } byte-loading assumes u8[0]==LSB (little-endian).
++    // On big-endian u8[0]==MSB so bytes land in wrong bit positions. Use shift-accumulate instead.
++    uint64_t buf = 0;
+     for(size_t i = 0 ; i<fullPacketsCount ; ++i)
+     {
++        buf = 0;
+         for(size_t j = 0 ; j<srcElementsPerPacket ; ++j)
+-          buf.u8[srcElementsPerPacket-1-j] = *src++;
++          buf = (buf << 8) | *src++;
+         for(size_t j = 0 ; j<dstElementsPerPacket ; ++j)
+         {
+-          dst[dstElementsPerPacket-1-j] = static_cast<ushort>(buf.u64 & packedBitsMask);
+-          buf.u64 >>= packedBitsCount;
++          dst[dstElementsPerPacket-1-j] = static_cast<ushort>(buf & packedBitsMask);
++          buf >>= packedBitsCount;
+         }
+         dst += dstElementsPerPacket;
+     }
+@@ -477,13 +478,14 @@ static void _unpack10To16(const uchar* src, const uchar* srcEnd, ushort* dst, us
+     bool stop = !remainingDstElements;
+     while(!stop)
+     {
++        buf = 0;
+         for(size_t j = 0 ; j<srcElementsPerPacket ; ++j)
+-            buf.u8[srcElementsPerPacket-1-j] = (src<srcEnd) ? *src++ : 0;
++            buf = (buf << 8) | ((src<srcEnd) ? *src++ : 0);
+         for(size_t j = 0 ; j<dstElementsPerPacket ; ++j)
+         {
+             stop |= !(remainingDstElements--);
+             if (!stop)
+-              *dst++ = static_cast<ushort>((buf.u64 >> (bitsPerPacket-(j+1)*packedBitsCount)) & packedBitsMask);
++              *dst++ = static_cast<ushort>((buf >> (bitsPerPacket-(j+1)*packedBitsCount)) & packedBitsMask);
+         }
+     }//end while(!stop)
+ }
+@@ -502,18 +504,19 @@ static void _unpack12To16(const uchar* src, const uchar* srcEnd, ushort* dst, us
+     (static_cast<size_t>(srcEnd-src)/srcElementsPerPacket),
+     (static_cast<size_t>(dstEnd-dst)/dstElementsPerPacket)
+   });
+-  union {
+-      uint32_t u32;
+-      uint8_t  u8[4];
+-  } buf = {0};
++  // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream replaces union trick
++  // The original union { uint32_t u32; uint8_t u8[4] } byte-loading assumes u8[0]==LSB (little-endian).
++  // On big-endian u8[0]==MSB so bytes land in wrong bit positions. Use shift-accumulate instead.
++  uint32_t buf = 0;
+   for(size_t i = 0 ; i<fullPacketsCount ; ++i)
+   {
++      buf = 0;
+       for(size_t j = 0 ; j<srcElementsPerPacket ; ++j)
+-          buf.u8[srcElementsPerPacket-1-j] = *src++;
++          buf = (buf << 8) | *src++;
+       for(size_t j = 0 ; j<dstElementsPerPacket ; ++j)
+       {
+-          dst[dstElementsPerPacket-1-j] = static_cast<ushort>(buf.u32 & packedBitsMask);
+-          buf.u32 >>= packedBitsCount;
++          dst[dstElementsPerPacket-1-j] = static_cast<ushort>(buf & packedBitsMask);
++          buf >>= packedBitsCount;
+       }
+       dst += dstElementsPerPacket;
+   }
+@@ -524,13 +527,14 @@ static void _unpack12To16(const uchar* src, const uchar* srcEnd, ushort* dst, us
+   bool stop = !remainingDstElements;
+   while(!stop)
+   {
++      buf = 0;
+       for(size_t j = 0 ; j<srcElementsPerPacket ; ++j)
+-          buf.u8[srcElementsPerPacket-1-j] = (src<srcEnd) ? *src++ : 0;
++          buf = (buf << 8) | ((src<srcEnd) ? *src++ : 0);
+       for(size_t j = 0 ; j<dstElementsPerPacket ; ++j)
+       {
+           stop |= !(remainingDstElements--);
+           if (!stop)
+-              *dst++ = static_cast<ushort>((buf.u32 >> (bitsPerPacket-(j+1)*packedBitsCount)) & packedBitsMask);
++              *dst++ = static_cast<ushort>((buf >> (bitsPerPacket-(j+1)*packedBitsCount)) & packedBitsMask);
+       }
+   }//end while(!stop)
+ }
+@@ -549,18 +553,19 @@ static void _unpack14To16(const uchar* src, const uchar* srcEnd, ushort* dst, us
+       (static_cast<size_t>(srcEnd-src)/srcElementsPerPacket),
+       (static_cast<size_t>(dstEnd-dst)/dstElementsPerPacket)
+     });
+-    union {
+-        uint64_t u64;
+-        uint8_t  u8[8];
+-    } buf = {0};
++    // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream replaces union trick
++    // The original union { uint64_t u64; uint8_t u8[8] } byte-loading assumes u8[0]==LSB (little-endian).
++    // On big-endian u8[0]==MSB so bytes land in wrong bit positions. Use shift-accumulate instead.
++    uint64_t buf = 0;
+     for(size_t i = 0 ; i<fullPacketsCount ; ++i)
+     {
++        buf = 0;
+         for(size_t j = 0 ; j<srcElementsPerPacket ; ++j)
+-            buf.u8[srcElementsPerPacket-1-j] = *src++;
++            buf = (buf << 8) | *src++;
+         for(size_t j = 0 ; j<dstElementsPerPacket ; ++j)
+         {
+-            dst[dstElementsPerPacket-1-j] = static_cast<ushort>(buf.u64 & packedBitsMask);
+-            buf.u64 >>= packedBitsCount;
++            dst[dstElementsPerPacket-1-j] = static_cast<ushort>(buf & packedBitsMask);
++            buf >>= packedBitsCount;
+         }
+         dst += dstElementsPerPacket;
+     }
+@@ -571,13 +576,14 @@ static void _unpack14To16(const uchar* src, const uchar* srcEnd, ushort* dst, us
+     bool stop = !remainingDstElements;
+     while(!stop)
+     {
++        buf = 0;
+         for(size_t j = 0 ; j<srcElementsPerPacket ; ++j)
+-            buf.u8[srcElementsPerPacket-1-j] = (src<srcEnd) ? *src++ : 0;
++            buf = (buf << 8) | ((src<srcEnd) ? *src++ : 0);
+         for(size_t j = 0 ; j<dstElementsPerPacket ; ++j)
+         {
+             stop |= !(remainingDstElements--);
+             if (!stop)
+-                *dst++ = static_cast<ushort>((buf.u64 >> (bitsPerPacket-(j+1)*packedBitsCount)) & packedBitsMask);
++                *dst++ = static_cast<ushort>((buf >> (bitsPerPacket-(j+1)*packedBitsCount)) & packedBitsMask);
+         }
+     }//end while(!stop)
+ }
+@@ -838,6 +844,18 @@ bool  TiffDecoder::readData( Mat& img )
+                                 bstart += (tile_height0 - tile_height) * tile_width0 * 4;
+                             }
+ 
++#ifdef WORDS_BIGENDIAN
++                            // s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps TIFFReadRGBA* output
++                            if (!doReadScanline)
++                            {
++                                for (size_t k = 0; k + 4 <= src_buffer_size; k += 4)
++                                {
++                                    std::swap(src_buffer[k], src_buffer[k + 3]);
++                                    std::swap(src_buffer[k + 1], src_buffer[k + 2]);
++                                }
++                            }
++#endif
++
+                             uchar* img_line_buffer = (uchar*) img.ptr(y, 0);
+ 
+                             for (int i = 0; i < tile_height; i++)
+diff --git a/modules/video/src/optical_flow_io.cpp b/modules/video/src/optical_flow_io.cpp
+index ff34f250..6a0c101f 100644
+--- a/modules/video/src/optical_flow_io.cpp
++++ b/modules/video/src/optical_flow_io.cpp
+@@ -47,6 +47,17 @@ namespace cv {
+ 
+ const float FLOW_TAG_FLOAT = 202021.25f;
+ const char *FLOW_TAG_STRING = "PIEH";
++// s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream byte-swaps optical_flow
++static void flowSwap4(void* p)
++{
++#ifdef WORDS_BIGENDIAN
++    char* c = (char*)p;
++    std::swap(c[0], c[3]);
++    std::swap(c[1], c[2]);
++#else
++    (void)p;
++#endif
++}
+ CV_EXPORTS_W Mat readOpticalFlow( const String& path )
+ {
+     Mat_<Point2f> flow;
+@@ -56,6 +67,7 @@ CV_EXPORTS_W Mat readOpticalFlow( const String& path )
+ 
+     float tag;
+     file.read((char*) &tag, sizeof(float));
++    flowSwap4(&tag);
+     if ( tag != FLOW_TAG_FLOAT )
+         return Mat();
+ 
+@@ -63,6 +75,8 @@ CV_EXPORTS_W Mat readOpticalFlow( const String& path )
+ 
+     file.read((char*) &width, 4);
+     file.read((char*) &height, 4);
++    flowSwap4(&width);
++    flowSwap4(&height);
+ 
+     flow.create(height, width);
+ 
+@@ -73,6 +87,8 @@ CV_EXPORTS_W Mat readOpticalFlow( const String& path )
+             Point2f u;
+             file.read((char*) &u.x, sizeof(float));
+             file.read((char*) &u.y, sizeof(float));
++            flowSwap4(&u.x);
++            flowSwap4(&u.y);
+             if ( !file.good() )
+             {
+                 flow.release();
+diff --git a/modules/videoio/src/container_avi.cpp b/modules/videoio/src/container_avi.cpp
+index 4aed7c88..80fbfc3d 100644
+--- a/modules/videoio/src/container_avi.cpp
++++ b/modules/videoio/src/container_avi.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include "opencv2/videoio/container_avi.private.hpp"
+ #include <opencv2/core/utils/logger.hpp>
++#include <algorithm>
+ #include <fstream>
+ #include <limits>
+ #include <typeinfo>
+@@ -152,14 +153,33 @@ private:
+ };
+ 
+ 
++// s390x-only: no upstream fix (checked opencv 4.10.0); retire when upstream reads AVI headers as little-endian
++static inline void aviFromLE(void* p, size_t words32, size_t words16 = 0)
++{
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++    uchar* c = (uchar*)p;
++    for (size_t i = 0; i < words32; i++, c += 4)
++    {
++        std::swap(c[0], c[3]);
++        std::swap(c[1], c[2]);
++    }
++    for (size_t i = 0; i < words16; i++, c += 2)
++        std::swap(c[0], c[1]);
++#else
++    (void)p; (void)words32; (void)words16;
++#endif
++}
++
+ inline VideoInputStream& operator >> (VideoInputStream& is, AviMainHeader& avih)
+ {
+     is.read((char*)(&avih), sizeof(AviMainHeader));
++    aviFromLE(&avih, sizeof(AviMainHeader) / 4);
+     return is;
+ }
+ inline VideoInputStream& operator >> (VideoInputStream& is, AviStreamHeader& strh)
+ {
+     is.read((char*)(&strh), sizeof(AviStreamHeader));
++    aviFromLE(&strh, 12, 4);
+     return is;
+ }
+ inline VideoInputStream& operator >> (VideoInputStream& is, BitmapInfoHeader& bmph)
+@@ -170,18 +190,21 @@ inline VideoInputStream& operator >> (VideoInputStream& is, BitmapInfoHeader& bm
+ inline VideoInputStream& operator >> (VideoInputStream& is, AviIndex& idx1)
+ {
+     is.read((char*)(&idx1), sizeof(idx1));
++    aviFromLE(&idx1, 4);
+     return is;
+ }
+ 
+ inline VideoInputStream& operator >> (VideoInputStream& is, RiffChunk& riff_chunk)
+ {
+     is.read((char*)(&riff_chunk), sizeof(riff_chunk));
++    aviFromLE(&riff_chunk, 2);
+     return is;
+ }
+ 
+ inline VideoInputStream& operator >> (VideoInputStream& is, RiffList& riff_list)
+ {
+     is.read((char*)(&riff_list), sizeof(riff_list));
++    aviFromLE(&riff_list, 3);
+     return is;
+ }
+ 

@@ -1,0 +1,32 @@
+{
+  "maintainer": "Keerthana G R",
+  "package_name": "aws-c-s3",
+  "language": "python",
+  "github_url": "https://github.com/awslabs/aws-c-s3.git",
+  "version": "v0.1.51",
+  "wheel_build": true,
+  "package_dir": "a/aws-c-s3",
+  "default_branch": "main",
+  "build_script": "aws-c-s3.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "aws-c-s3",
+  "build_deps": [
+    "aws-c-auth",
+    "aws-c-cal",
+    "aws-c-common",
+    "aws-c-compression",
+    "aws-c-http",
+    "aws-c-io",
+    "aws-c-sdkutils",
+    "aws-checksums",
+    "aws-lc",
+    "s2n-tls"
+  ],
+  "*": {
+    "build_script": "aws-c-s3.sh"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "maintainer": "Keerthana G R",
+  "package_name": "aws-lc",
+  "language": "python",
+  "github_url": "https://github.com/aws/aws-lc",
+  "version": "v1.61.4",
+  "wheel_build": true,
+  "package_dir": "a/aws-lc",
+  "default_branch": "main",
+  "build_script": "aws-lc.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "aws-lc",
+  "*": {
+    "build_script": "aws-lc.sh"
+  }
+}

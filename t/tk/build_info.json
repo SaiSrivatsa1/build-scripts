@@ -1,0 +1,23 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "tk",
+  "language": "python",
+  "github_url": "https://downloads.sourceforge.net/project/tcl/Tcl/8.6.14/tk8.6.14-src.tar.gz",
+  "version": "8.6.14-src",
+  "wheel_build": true,
+  "package_dir": "t/tk",
+  "default_branch": "main",
+  "build_script": "tk.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "tk",
+  "build_deps": [
+    "pixman"
+  ],
+  "*": {
+    "build_script": "tk.sh"
+  }
+}

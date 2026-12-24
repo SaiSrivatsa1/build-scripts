@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "aws-checksums",
+  "language": "python",
+  "github_url": "https://github.com/awslabs/aws-checksums",
+  "version": "v0.1.13",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "a/aws-checksums-0.1.13",
+  "default_branch": "main",
+  "build_script": "aws-checksums.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "aws-checksums.sh"
+  }
+}

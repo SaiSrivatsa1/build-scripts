@@ -1,11 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "deprecated",
+  "language": "python",
   "github_url": "https://github.com/laurent-laporte-pro/deprecated",
   "version": "v1.2.14",
-  "git_tag": "v1.2.14",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "d/deprecated",
   "default_branch": "master",
   "build_script": "deprecated.sh",

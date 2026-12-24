@@ -1,0 +1,19 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "pyjnius",
+  "language": "python",
+  "github_url": "https://github.com/kivy/pyjnius",
+  "version": "1.6.1",
+  "wheel_build": true,
+  "package_dir": "p/pyjnius",
+  "default_branch": "master",
+  "build_script": "pyjnius.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "*": {
+    "build_script": "pyjnius.sh"
+  }
+}

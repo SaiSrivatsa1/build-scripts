@@ -1,0 +1,19 @@
+
+{
+  "maintainer": "Aritrika Ghosh",
+  "package_name": "backoff",
+  "language": "python",
+  "github_url": "https://github.com/litl/backoff",
+  "version": "v1.10.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "b/backoff",
+  "default_branch": "master",
+  "build_script": "backoff.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "backoff.sh"
+  }
+} 

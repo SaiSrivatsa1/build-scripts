@@ -1,0 +1,18 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "cloudpickle",
+  "language": "python",
+  "github_url": "https://github.com/cloudpipe/cloudpickle",
+  "version": "v3.1.1",
+  "wheel_build": true,
+  "package_dir": "c/cloudpickle",
+  "default_branch": "master",
+  "build_script": "cloudpickle.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "resource_class": "light",
+  "*": {
+    "build_script": "cloudpickle.sh"
+  }
+}

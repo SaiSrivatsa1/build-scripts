@@ -1,0 +1,19 @@
+{
+  "maintainer": "Pranjal",
+  "package_name": "numexpr",
+  "language": "python",
+  "github_url": "https://github.com/pydata/numexpr",
+  "version": "v2.14.1",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "default_branch": "main",
+  "build_script": "numexpr.sh",
+  "package_dir": "n/numexpr",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "numexpr.sh"
+  }
+}

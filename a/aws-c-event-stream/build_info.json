@@ -1,0 +1,18 @@
+{
+  "maintainer": "Purva",
+  "package_name": "aws-c-event-stream",
+  "github_url": "https://github.com/awslabs/aws-c-event-stream",
+  "version": "v0.2.15",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "a/aws-c-event-stream",
+  "default_branch": "main",
+  "build_script": "aws-c-event-stream.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": "false",
+  "*": {
+    "build_script": "aws-c-event-stream.sh"
+  },
+  "resource_class": "medium"
+}

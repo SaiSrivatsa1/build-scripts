@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "pyspnego",
+  "language": "python",
+  "github_url": "https://github.com/jborean93/pyspnego",
+  "version": "v0.9.2",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "p/pyspnego",
+  "default_branch": "master",
+  "build_script": "pyspnego.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "pyspnego.sh"
+  }
+}

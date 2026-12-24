@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "setuptools",
+  "language": "python",
+  "github_url": "https://github.com/pypa/setuptools",
+  "version": "v79.0.1",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "s/setuptools",
+  "default_branch": "main",
+  "build_script": "setuptools.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "setuptools.sh"
+  }
+}

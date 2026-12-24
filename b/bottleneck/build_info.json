@@ -1,11 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "bottleneck",
+  "language": "python",
   "github_url": "https://github.com/pydata/bottleneck",
   "version": "v1.6.0",
-  "git_tag": "v1.6.0",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "b/bottleneck",
   "default_branch": "master",
   "build_script": "bottleneck.sh",

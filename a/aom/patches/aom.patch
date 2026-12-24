@@ -1,0 +1,100 @@
+diff --git a/common/rawenc.c b/common/rawenc.c
+index aa80d2ca..63269eb4 100644
+--- a/common/rawenc.c
++++ b/common/rawenc.c
+@@ -81,6 +81,22 @@ static void raw_write_image_file_or_md5(const aom_image_t *img,
+     }
+     const unsigned char *buf = img->planes[plane];
+     const int stride = img->stride[plane];
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++    if (bytes_per_sample == 2) {
++      /* Planes hold native (big-endian) 16-bit samples; swap to little-endian
++       * for output, matching the Y4M/raw file format convention. */
++      uint8_t swap_buf[2];
++      for (int y = 0; y < h; ++y) {
++        for (int x = 0; x < w; ++x) {
++          swap_buf[0] = buf[x * 2 + 1];
++          swap_buf[1] = buf[x * 2];
++          writer_func(file_or_md5, swap_buf, 1, 2);
++        }
++        buf += stride;
++      }
++      continue;
++    }
++#endif
+     for (int y = 0; y < h; ++y) {
+       writer_func(file_or_md5, buf, bytes_per_sample, w);
+       buf += stride;
+diff --git a/common/y4minput.c b/common/y4minput.c
+index 2fc83795..ca9bc638 100644
+--- a/common/y4minput.c
++++ b/common/y4minput.c
+@@ -1187,6 +1187,19 @@ int y4m_input_fetch_frame(y4m_input *_y4m, FILE *_fin, aom_image_t *_img) {
+     fprintf(stderr, "Error reading Y4M frame data.\n");
+     return -1;
+   }
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++  /* Y4M stores 16-bit samples little-endian; swap to native (big-endian)
++   * so aom_image_t planes hold native-endian values like decoder output. */
++  if (bytes_per_sample == 2) {
++    unsigned char *p = _y4m->dst_buf;
++    size_t i;
++    for (i = 0; i + 1 < (size_t)_y4m->dst_buf_read_sz; i += 2) {
++      unsigned char tmp = p[i];
++      p[i] = p[i + 1];
++      p[i + 1] = tmp;
++    }
++  }
++#endif
+   /*Read the frame data that does need conversion.*/
+   if (!file_read(_y4m->aux_buf, _y4m->aux_buf_read_sz, _fin)) {
+     fprintf(stderr, "Error reading Y4M frame data.\n");
+diff --git a/test/coding_path_sync.cc b/test/coding_path_sync.cc
+index c3e51fd5..a235592b 100644
+--- a/test/coding_path_sync.cc
++++ b/test/coding_path_sync.cc
+@@ -132,7 +132,11 @@ std::vector<int16_t> Serialize(const aom_image_t *img) {
+       for (int c = 0; c < w; ++c) {
+         unsigned char *row = img->planes[plane] + r * img->stride[plane];
+         if (img->fmt & AOM_IMG_FMT_HIGHBITDEPTH)
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++          bytes.push_back(row[c * 2 + 1]);  // low byte of a big-endian sample
++#else
+           bytes.push_back(row[c * 2]);
++#endif
+         else
+           bytes.push_back(row[c]);
+       }
+diff --git a/test/md5_helper.h b/test/md5_helper.h
+index 69f1ae76..26324fa1 100644
+--- a/test/md5_helper.h
++++ b/test/md5_helper.h
+@@ -12,6 +12,9 @@
+ #ifndef AOM_TEST_MD5_HELPER_H_
+ #define AOM_TEST_MD5_HELPER_H_
+ 
++#include <algorithm>
++#include <vector>
++
+ #include "aom/aom_decoder.h"
+ #include "common/md5_utils.h"
+ 
+@@ -38,7 +41,18 @@ class MD5 {
+           bytes_per_sample;
+ 
+       for (int y = 0; y < h; ++y) {
++#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
++        if (bytes_per_sample == 2) {
++          // Reference MD5s hash 16-bit samples as little-endian bytes.
++          std::vector<uint8_t> row(buf, buf + w);
++          for (int i = 0; i + 1 < w; i += 2) std::swap(row[i], row[i + 1]);
++          MD5Update(&md5_, row.data(), w);
++        } else {
++          MD5Update(&md5_, buf, w);
++        }
++#else
+         MD5Update(&md5_, buf, w);
++#endif
+         buf += img->stride[plane];
+       }
+     }

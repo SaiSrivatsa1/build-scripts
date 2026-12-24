@@ -7,7 +7,7 @@
   "wheel_build": true,
   "v2-enabled": true,
   "resource_class": "light",
-  "package_dir": "a/autovizwidget-0.23.0",
+  "package_dir": "a/autovizwidget",
   "default_branch": "master",
   "build_script": "autovizwidget.sh",
   "docker_build": false,

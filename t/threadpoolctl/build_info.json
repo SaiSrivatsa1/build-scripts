@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "threadpoolctl",
+  "language": "python",
+  "github_url": "https://github.com/joblib/threadpoolctl",
+  "version": "3.6.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "t/threadpoolctl",
+  "default_branch": "master",
+  "build_script": "threadpoolctl.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "threadpoolctl.sh"
+  }
+}

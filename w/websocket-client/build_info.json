@@ -1,0 +1,19 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "websocket-client",
+  "language": "python",
+  "github_url": "https://github.com/websocket-client/websocket-client",
+  "version": "v1.8.0",
+  "wheel_build": true,
+  "resource_class": "light",
+  "package_dir": "w/websocket-client",
+  "default_branch": "master",
+  "build_script": "websocket-client.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "*": {
+    "build_script": "websocket-client.sh"
+  }
+}

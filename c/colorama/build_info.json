@@ -1,0 +1,19 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "colorama",
+  "language": "python",
+  "github_url": "https://github.com/tartley/colorama",
+  "version": "0.4.6",
+  "wheel_build": true,
+  "package_dir": "c/colorama",
+  "default_branch": "master",
+  "build_script": "colorama.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "*": {
+    "build_script": "colorama.sh"
+  }
+}

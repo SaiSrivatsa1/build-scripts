@@ -1,0 +1,20 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "libopenblas",
+  "language": "python",
+  "github_url": "https://github.com/OpenMathLib/OpenBLAS",
+  "version": "v0.3.21",
+  "wheel_build": true,
+  "package_dir": "l/libopenblas",
+  "default_branch": "develop",
+  "build_script": "libopenblas.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "libopenblas",
+  "*": {
+    "build_script": "libopenblas.sh"
+  }
+}

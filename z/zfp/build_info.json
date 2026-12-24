@@ -1,0 +1,19 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "zfp",
+  "language": "python",
+  "github_url": "https://github.com/LLNL/zfp/",
+  "version": "1.0.0",
+  "wheel_build": true,
+  "package_dir": "z/zfp",
+  "default_branch": "develop",
+  "build_script": "zfp.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "*": {
+    "build_script": "zfp.sh"
+  }
+}

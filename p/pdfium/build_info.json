@@ -1,10 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "pdfium",
+  "language": "python",
   "github_url": "https://github.com/chromium/pdfium",
   "version": "chromium/6462",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "p/pdfium",
   "default_branch": "chromium/6462",
   "build_script": "pdfium.sh",

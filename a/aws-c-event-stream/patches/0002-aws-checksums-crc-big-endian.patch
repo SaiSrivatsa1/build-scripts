@@ -1,0 +1,61 @@
+diff --git a/source/crc_sw.c b/source/crc_sw.c
+index 9bc326b..b11d319 100644
+--- a/source/crc_sw.c
++++ b/source/crc_sw.c
+@@ -3,8 +3,21 @@
+  * SPDX-License-Identifier: Apache-2.0.
+  */
+ #include <aws/checksums/private/crc_priv.h>
++#include <aws/common/byte_order.h>
+ #include <stddef.h>
+
++/* On big-endian hosts the slice-by-N loops below load 32-bit words with native
++ * byte order, but the lookup tables assume little-endian words, so swap each
++ * loaded word. Backport of the big-endian fix from upstream aws-checksums
++ * ("CRC big endian support", awslabs/aws-checksums#97). */
++static inline uint32_t s_bswap32_if_be(uint32_t x) {
++    if (!aws_is_big_endian()) {
++        return x;
++    }
++    return ((x & 0xff000000u) >> 24) | ((x & 0x00ff0000u) >> 8) | ((x & 0x0000ff00u) << 8) |
++           ((x & 0x000000ffu) << 24);
++}
++
+ /* The Ethernet, gzip, et.al CRC32 polynomial (reverse of 0x04C11DB7) */
+ #define CRC32_POLYNOMIAL 0xEDB88320
+
+@@ -1149,7 +1162,7 @@ static uint32_t s_crc_generic_sb4(const uint8_t *input, int length, uint32_t crc
+     uint32_t(*table)[16][256] = (uint32_t(*)[16][256])table_ptr;
+
+     while (remaining >= 4) {
+-        crc ^= *current++;
++        crc ^= s_bswap32_if_be(*current++);
+         crc = (*table)[3][crc & 0xff] ^ (*table)[2][(crc >> 8) & 0xff] ^ (*table)[1][(crc >> 16) & 0xff] ^
+               (*table)[0][crc >> 24];
+         remaining -= 4;
+@@ -1165,8 +1178,8 @@ static uint32_t s_crc_generic_sb8(const uint8_t *input, int length, uint32_t crc
+     uint32_t(*table)[16][256] = (uint32_t(*)[16][256])table_ptr;
+
+     while (remaining >= 8) {
+-        uint32_t c1 = *current++ ^ crc;
+-        uint32_t c2 = *current++;
++        uint32_t c1 = s_bswap32_if_be(*current++) ^ crc;
++        uint32_t c2 = s_bswap32_if_be(*current++);
+         uint32_t t1 = (*table)[7][c1 & 0xff] ^ (*table)[6][(c1 >> 8) & 0xff] ^ (*table)[5][(c1 >> 16) & 0xff] ^
+                       (*table)[4][(c1 >> 24) & 0xff];
+         uint32_t t2 = (*table)[3][c2 & 0xff] ^ (*table)[2][(c2 >> 8) & 0xff] ^ (*table)[1][(c2 >> 16) & 0xff] ^
+@@ -1185,10 +1198,10 @@ static uint32_t s_crc_generic_sb16(const uint8_t *input, int length, uint32_t cr
+     uint32_t(*table)[16][256] = (uint32_t(*)[16][256])table_ptr;
+
+     while (remaining >= 16) {
+-        uint32_t c1 = *current++ ^ crc;
+-        uint32_t c2 = *current++;
+-        uint32_t c3 = *current++;
+-        uint32_t c4 = *current++;
++        uint32_t c1 = s_bswap32_if_be(*current++) ^ crc;
++        uint32_t c2 = s_bswap32_if_be(*current++);
++        uint32_t c3 = s_bswap32_if_be(*current++);
++        uint32_t c4 = s_bswap32_if_be(*current++);
+         uint32_t t1 = (*table)[15][c1 & 0xff] ^ (*table)[14][(c1 >> 8) & 0xff] ^ (*table)[13][(c1 >> 16) & 0xff] ^
+                       (*table)[12][(c1 >> 24) & 0xff];
+         uint32_t t2 = (*table)[11][c2 & 0xff] ^ (*table)[10][(c2 >> 8) & 0xff] ^ (*table)[9][(c2 >> 16) & 0xff] ^

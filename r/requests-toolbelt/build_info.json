@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "requests-toolbelt",
+  "language": "python",
+  "github_url": "https://github.com/requests/toolbelt",
+  "version": "1.0.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "r/requests-toolbelt",
+  "default_branch": "main",
+  "build_script": "requests-toolbelt.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "requests-toolbelt.sh"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "jupyter_server_mathjax",
+  "language": "python",
+  "github_url": "https://github.com/jupyter-server/jupyter_server_mathjax",
+  "version": "0.2.6",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "j/jupyter_server_mathjax",
+  "default_branch": "main",
+  "build_script": "jupyter_server_mathjax.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "jupyter_server_mathjax.sh"
+  }
+}

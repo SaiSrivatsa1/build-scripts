@@ -1,10 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "aws-c-common",
+  "language": "python",
   "github_url": "https://github.com/awslabs/aws-c-common",
   "version": "v1.0.0",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "a/aws-c-common",
   "default_branch": "main",
   "build_script": "aws-c-common.sh",

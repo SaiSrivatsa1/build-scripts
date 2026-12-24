@@ -1,0 +1,18 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "mistune",
+  "github_url": "https://github.com/lepture/mistune",
+  "version": "v3.1.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "language": "python",
+  "package_dir": "m/mistune",
+  "default_branch": "main",
+  "build_script": "mistune.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "mistune.sh"
+  }
+}

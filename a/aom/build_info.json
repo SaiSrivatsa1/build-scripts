@@ -1,0 +1,20 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "aom",
+  "language": "python",
+  "github_url": "https://aomedia.googlesource.com/aom",
+  "version": "v3.6.0",
+  "wheel_build": true,
+  "package_dir": "a/aom",
+  "default_branch": "main",
+  "build_script": "aom.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "aom",
+  "*": {
+    "build_script": "aom.sh"
+  }
+}

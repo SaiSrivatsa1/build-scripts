@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "botocore",
+  "language": "python",
+  "github_url": "https://github.com/boto/botocore",
+  "version": "1.38.17",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "b/botocore",
+  "default_branch": "develop",
+  "build_script": "botocore.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "botocore.sh"
+  }
+}

@@ -1,11 +1,12 @@
 {
   "maintainer": "Pranjal",
   "package_name": "jinja2",
+  "language": "python",
   "github_url": "https://github.com/pallets/jinja",
   "version": "3.1.6",
-  "git_tag": "3.1.6",
   "wheel_build": true,
   "v2-enabled": true,
+  "resource_class": "light",
   "package_dir": "j/jinja2 ",
   "default_branch": "main",
   "build_script": "jinja2.sh",

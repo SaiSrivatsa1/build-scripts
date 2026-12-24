@@ -1,0 +1,18 @@
+{
+  "maintainer": "Aritrika Ghosh",
+  "package_name": "jupyter_console",
+  "language": "python",
+  "github_url": "https://github.com/jupyter/jupyter_console",
+  "version": "v6.4.3",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "package_dir": "j/jupyter_console",
+  "default_branch": "main",
+  "build_script": "jupyter_console.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "jupyter_console.sh"
+  }
+}

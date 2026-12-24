@@ -1,0 +1,18 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "mdit-py-plugins",
+  "language": "python",
+  "github_url": "https://github.com/executablebooks/mdit-py-plugins",
+  "version": "v0.4.2",
+  "wheel_build": true,
+  "resource_class": "light",
+  "package_dir": "m/mdit-py-plugins",
+  "default_branch": "main",
+  "build_script": "mdit-py-plugins.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v0.*.*": {
+    "build_script": "mdit-py-plugins.sh"
+  }
+}

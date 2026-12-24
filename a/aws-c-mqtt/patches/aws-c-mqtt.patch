@@ -1,0 +1,26 @@
+diff --git a/tests/connection_state_test.c b/tests/connection_state_test.c
+index 0422aaf..9b2fa6d 100644
+--- a/tests/connection_state_test.c
++++ b/tests/connection_state_test.c
+@@ -486,7 +486,9 @@ static void s_on_suback(
+ 
+     aws_mutex_lock(&state_test_data->lock);
+     if (!error_code) {
+-        aws_array_list_push_back(&state_test_data->qos_returned, &qos);
++        /* big-endian: qos_returned holds uint8_t, so push a uint8_t rather than the address of the enum */
++        uint8_t qos_u8 = (uint8_t)qos;
++        aws_array_list_push_back(&state_test_data->qos_returned, &qos_u8);
+     }
+     state_test_data->subscribe_completed = true;
+     state_test_data->subscribe_complete_error = error_code;
+@@ -527,7 +529,9 @@ static void s_on_multi_suback(
+         for (size_t i = 0; i < length; ++i) {
+             struct aws_mqtt_topic_subscription *subscription = NULL;
+             aws_array_list_get_at(topic_subacks, &subscription, i);
+-            aws_array_list_push_back(&state_test_data->qos_returned, &subscription->qos);
++            /* big-endian: qos_returned holds uint8_t, so push a uint8_t rather than the address of the enum */
++            uint8_t qos_u8 = (uint8_t)subscription->qos;
++            aws_array_list_push_back(&state_test_data->qos_returned, &qos_u8);
+         }
+     }
+     aws_mutex_unlock(&state_test_data->lock);

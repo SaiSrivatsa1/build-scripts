@@ -1,0 +1,19 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "llama-index-llms-litellm",
+  "language": "python",
+  "github_url": "https://github.com/run-llama/llama_index",
+  "version": "v0.14.25",
+  "wheel_build": true,
+  "package_dir": "l/llama-index-llms-litellm",
+  "default_branch": "main",
+  "build_script": "llama-index-llms-litellm.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "*": {
+    "build_script": "llama-index-llms-litellm.sh"
+  }
+}
