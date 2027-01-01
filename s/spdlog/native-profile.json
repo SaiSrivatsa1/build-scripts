@@ -1,0 +1,22 @@
+{
+  "package": "spdlog",
+  "version": "1.11.0",
+  "native_version": "1.11.0",
+  "tag": "v1.11.0",
+  "url": "https://github.com/gabime/spdlog",
+  "license": "MIT",
+  "licenses": [
+    "LICENSE"
+  ],
+  "kind": "cmake",
+  "cmake_options": [
+    "-DSPDLOG_BUILD_SHARED=ON",
+    "-DSPDLOG_BUILD_TESTS=ON",
+    "-DSPDLOG_BUILD_TESTS_HO=ON"
+  ],
+  "min_tests": 2,
+  "scope": "Both compiled-library and header-only upstream CTest executables; bundled fmt, not the separately installed fmt package.",
+  "commit": "ad0e89cbfb4d0c1ce4d097e134eb7be67baebb36",
+  "package_dir": "s/spdlog",
+  "distribution": "spdlog"
+}

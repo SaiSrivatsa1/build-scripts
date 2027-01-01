@@ -1,0 +1,20 @@
+{
+  "maintainer": "viddya.k@ibm.com",
+  "package_name": "libtasn1",
+  "language": "python",
+  "github_url": "https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.19.0.tar.gz",
+  "version": "4.19.0",
+  "wheel_build": true,
+  "package_dir": "l/libtasn1",
+  "default_branch": "main",
+  "build_script": "libtasn1.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "provides_artifact": "libtasn1",
+  "*": {
+    "build_script": "libtasn1.sh"
+  }
+}

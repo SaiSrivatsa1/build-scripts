@@ -1,0 +1,17 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "scikit-learn",
+  "language": "python",
+  "github_url": "https://github.com/scikit-learn/scikit-learn",
+  "version": "1.6.1",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "heavy",
+  "package_dir": "s/scikit-learn",
+  "default_branch": "main",
+  "build_script": "scikit-learn.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {"build_script": "scikit-learn.sh"}
+}

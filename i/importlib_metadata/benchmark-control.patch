@@ -1,0 +1,44 @@
+--- a/exercises.py
++++ b/exercises.py
+@@ -1,7 +1,8 @@
+-from pytest_perf.deco import extras
++from pytest_perf.deco import control, extras
+ 
+ 
+ @extras('perf')
++@control("dad738095d6d28f24d254f3cc9f82e2394fb2a09")
+ def discovery_perf():
+     "discovery"
+     import importlib_metadata  # end warmup
+@@ -9,6 +10,7 @@
+     importlib_metadata.distribution('ipython')
+ 
+ 
++@control("dad738095d6d28f24d254f3cc9f82e2394fb2a09")
+ def entry_points_perf():
+     "entry_points()"
+     import importlib_metadata  # end warmup
+@@ -17,6 +19,7 @@
+ 
+ 
+ @extras('perf')
++@control("dad738095d6d28f24d254f3cc9f82e2394fb2a09")
+ def cached_distribution_perf():
+     "cached distribution"
+     import importlib_metadata
+@@ -26,6 +29,7 @@
+ 
+ 
+ @extras('perf')
++@control("dad738095d6d28f24d254f3cc9f82e2394fb2a09")
+ def uncached_distribution_perf():
+     "uncached distribution"
+     import importlib
+@@ -37,6 +41,7 @@
+     importlib_metadata.distribution('ipython')
+ 
+ 
++@control("dad738095d6d28f24d254f3cc9f82e2394fb2a09")
+ def entrypoint_regexp_perf():
+     import re
+ 

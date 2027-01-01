@@ -1,0 +1,19 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "jeepney",
+  "language": "python",
+  "github_url": "https://gitlab.com/takluyver/jeepney",
+  "version": "0.9.0",
+  "wheel_build": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "j/jeepney",
+  "default_branch": "master",
+  "build_script": "jeepney.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "jeepney.sh"
+  }
+}

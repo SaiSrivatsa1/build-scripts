@@ -1,0 +1,18 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "websockets",
+  "language": "python",
+  "github_url": "https://github.com/python-websockets/websockets.git",
+  "version": "16.0",
+  "wheel_build": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "w/websockets",
+  "build_script": "websockets.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "websockets.sh"
+  }
+}

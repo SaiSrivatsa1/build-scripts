@@ -1,0 +1,26 @@
+# Native ICU4C payload with a version-only Python module.
+# setup.py supplies the build version and native wheel platform.
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "icu"
+dynamic = ["version"]
+description = "Native ICU4C libraries, tools and development headers"
+requires-python = ">=3.10"
+license = { text = "Unicode-DFS-2016" }
+authors = [{ name = "Niyam Siwach", email = "niyam@ibm.com" }]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: MetaData :: IBM Python Ecosystem",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: C++",
+]
+
+[project.urls]
+homepage = "https://github.com/unicode-org/icu"
+upstream = "https://github.com/unicode-org/icu"
+
+[tool.distutils.bdist_wheel]
+universal = false

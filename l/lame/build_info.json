@@ -1,0 +1,18 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "lame",
+  "language": "python",
+  "github_url": "https://github.com/rbrito/lame",
+  "version": "3.100",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "l/lame",
+  "default_branch": "master",
+  "build_script": "lame.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "lame",
+  "*": {"build_script": "lame.sh"}
+}

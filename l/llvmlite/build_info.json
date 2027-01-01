@@ -1,0 +1,19 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "llvmlite",
+  "language": "python",
+  "github_url": "https://github.com/numba/llvmlite",
+  "version": "v0.44.0",
+  "wheel_build": true,
+  "package_dir": "l/llvmlite",
+  "default_branch": "main",
+  "build_script": "llvmlite.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "*": {
+    "build_script": "llvmlite.sh"
+  }
+}

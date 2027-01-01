@@ -1,0 +1,21 @@
+{
+  "package": "utf8proc",
+  "version": "2.6.1",
+  "native_version": "2.6.1",
+  "tag": "v2.6.1",
+  "url": "https://github.com/JuliaStrings/utf8proc",
+  "license": "MIT",
+  "licenses": [
+    "LICENSE.md"
+  ],
+  "kind": "cmake",
+  "cmake_options": [
+    "-DUTF8PROC_ENABLE_TESTING=ON",
+    "-DUTF8PROC_INSTALL=ON"
+  ],
+  "min_tests": 9,
+  "scope": "All nine native CTests, including Unicode 13 normalization/grapheme fixtures; fixture header and nonempty-record guards are mandatory.",
+  "commit": "3203baa7374d67132384e2830b2183c92351bffc",
+  "package_dir": "u/utf8proc",
+  "distribution": "utf8proc"
+}

@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=68,<81", "wheel>=0.41,<0.46"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "libunistring"
+dynamic = ["version"]
+description = "GNU libunistring native Unicode library and development headers"
+requires-python = ">=3.10"
+license = {text = "LGPL-3.0-or-later OR GPL-2.0-or-later"}
+classifiers = ["Environment :: MetaData :: IBM Python Ecosystem", "Programming Language :: C"]

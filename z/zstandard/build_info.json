@@ -1,0 +1,18 @@
+{
+  "maintainer": "sai.sindhuri.avulamanda@ibm.com",
+  "package_name": "zstandard",
+  "language": "python",
+  "github_url": "https://github.com/indygreg/python-zstandard",
+  "version": "0.23.0",
+  "wheel_build": true,
+  "package_dir": "z/zstandard",
+  "default_branch": "main",
+  "build_script": "zstandard.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "*": {
+    "build_script": "zstandard.sh"
+  }
+}

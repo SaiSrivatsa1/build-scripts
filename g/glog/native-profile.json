@@ -1,0 +1,21 @@
+{
+  "package": "glog",
+  "version": "0.5.0",
+  "native_version": "0.5.0",
+  "tag": "v0.5.0",
+  "url": "https://github.com/google/glog",
+  "license": "BSD-3-Clause",
+  "licenses": [
+    "COPYING"
+  ],
+  "kind": "cmake",
+  "cmake_options": [
+    "-DBUILD_TESTING=ON",
+    "-DWITH_GFLAGS=OFF"
+  ],
+  "min_tests": 5,
+  "scope": "Native CTests; optional gflags integration disabled.",
+  "commit": "8f9ccfe770add9e4c64e9b25c102658e3c763b73",
+  "package_dir": "g/glog",
+  "distribution": "glog"
+}

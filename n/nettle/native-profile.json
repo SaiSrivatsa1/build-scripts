@@ -1,0 +1,20 @@
+{
+  "package": "nettle",
+  "version": "nettle_3.7.3_release_20210606",
+  "native_version": "3.7.3",
+  "tag": "nettle_3.7.3_release_20210606",
+  "url": "https://github.com/gnutls/nettle",
+  "license": "LGPL-3.0-or-later OR GPL-2.0-or-later",
+  "licenses": [
+    "COPYING.LESSERv3",
+    "COPYINGv2",
+    "COPYINGv3"
+  ],
+  "kind": "autoconf",
+  "cmake_options": [],
+  "min_tests": 1,
+  "scope": "Native nettle/hogweed and upstream make check; no cryptographic security certification.",
+  "commit": "52bacacaf4339fd78289f58919732f1f35bea1c1",
+  "package_dir": "n/nettle",
+  "distribution": "nettle"
+}

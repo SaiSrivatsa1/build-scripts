@@ -1,0 +1,19 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "import-tracker",
+  "language": "python",
+  "github_url": "https://github.com/IBM/import-tracker",
+  "version": "3.2.1",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "i/import-tracker",
+  "default_branch": "main",
+  "build_script": "import-tracker.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "import-tracker.sh"
+  }
+}

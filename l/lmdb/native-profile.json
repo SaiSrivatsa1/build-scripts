@@ -1,0 +1,19 @@
+{
+  "package": "lmdb",
+  "version": "0.9.29",
+  "native_version": "0.9.29",
+  "tag": "LMDB_0.9.29",
+  "url": "https://github.com/LMDB/lmdb",
+  "license": "OLDAP-2.8",
+  "licenses": [
+    "libraries/liblmdb/LICENSE",
+    "libraries/liblmdb/COPYRIGHT"
+  ],
+  "kind": "lmdb",
+  "cmake_options": [],
+  "min_tests": 1,
+  "scope": "Native LMDB library, not the Python lmdb binding. Upstream make test (mtest and mdb_stat); other standalone stress programs are not claimed.",
+  "commit": "8ad7be2510414b9506ec9f9e24f24d04d9b04a1a",
+  "package_dir": "l/lmdb",
+  "distribution": "lmdb"
+}

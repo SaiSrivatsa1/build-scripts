@@ -1,0 +1,18 @@
+{
+  "package": "unixodbc",
+  "version": "2.3.11",
+  "native_version": "2.3.11",
+  "url": "https://www.unixodbc.org/unixODBC-2.3.11.tar.gz",
+  "license": "LGPL-2.1-or-later",
+  "licenses": [
+    "COPYING"
+  ],
+  "kind": "autoconf",
+  "cmake_options": [],
+  "min_tests": 0,
+  "scope": "Upstream make check plus separately labelled native SQLAllocHandle/SQLSetEnvAttr/SQLFreeHandle smoke. make check may contain zero upstream tests; no live database/driver integration claim.",
+  "package_dir": "u/unixodbc",
+  "distribution": "unixodbc",
+  "upstream_version": "2.3.11",
+  "archive_sha256": "d9e55c8e7118347e3c66c87338856dad1516b490fb7c756c1562a2c267c73b5c"
+}

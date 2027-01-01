@@ -1,0 +1,18 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "utf8proc",
+  "language": "python",
+  "github_url": "https://github.com/JuliaStrings/utf8proc",
+  "version": "2.6.1",
+  "wheel_build": false,
+  "resource_class": "medium",
+  "package_dir": "u/utf8proc",
+  "build_script": "utf8proc.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "*": {
+    "build_script": "utf8proc.sh"
+  }
+}

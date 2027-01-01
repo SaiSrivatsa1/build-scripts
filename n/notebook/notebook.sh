@@ -58,7 +58,7 @@ pre_test() {
 # =============================================================================
 custom_test_command() {
     # Run from outside the source tree so pytest imports the installed wheel
-    # rather than the local notebook/ directory, which lacks notebook.templates.
+    # rather than the local notebook/ directory, which lacks notebook.v2-templates.
     local tests="${PWD}/tests"
     (cd /tmp && python -m pytest "${tests}" --import-mode=importlib \
         -o "addopts=" -W ignore::DeprecationWarning -q)

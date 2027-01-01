@@ -1,7 +1,7 @@
 #!/bin/bash -e
 # -----------------------------------------------------------------------------
 # Package       : hdijupyterutils
-# Version       : 0.22.0
+# Version       : 0.23.0
 # Source repo   : https://github.com/jupyter-incubator/sparkmagic
 # Tested on     : UBI:9.3
 # Language      : Python
@@ -18,7 +18,7 @@
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PACKAGE_NAME="hdijupyterutils"
-PACKAGE_VERSION="${1:-0.22.0}"
+PACKAGE_VERSION="${1:-0.23.0}"
 PACKAGE_URL="https://github.com/jupyter-incubator/sparkmagic"
 NOARCH="true"
 CLONE_DIR="sparkmagic"
@@ -32,20 +32,14 @@ SLES_DEP_PKGS="git python3-devel python3-pip libgfortran"
 # Install the standalone 'mock' package required by the hdijupyterutils test
 # suite (tests import 'from mock import MagicMock' — the separate mock
 # distribution is needed even though unittest.mock ships with Python 3).
-# Pin ipython<9: hdijupyterutils/ipythondisplay.py does
-# 'from IPython.core.display import display, HTML'. IPython 9.0 removed
-# 'display' from that submodule entirely; Python 3.11+ resolves ipython>=9
-# by default, breaking test collection on all newer runtimes. Capping at <9
-# keeps the last-compatible 8.x series for the test environment.
 # Scope pytest to hdijupyterutils/ only: running from the sparkmagic monorepo
 # root would also collect autovizwidget and sparkmagic tests which require
 # additional unrelated dependencies (plotly, requests-kerberos) not needed
 # for hdijupyterutils itself.
 # =============================================================================
 custom_test_command() {
-    pip install mock "ipython<9"
+    pip install mock
     pytest hdijupyterutils/
 }
 
 source "${SCRIPT_DIR}/../../v2-templates/python.sh"
-

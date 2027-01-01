@@ -1,0 +1,18 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "nettle",
+  "language": "python",
+  "github_url": "https://github.com/gnutls/nettle",
+  "version": "nettle_3.7.3_release_20210606",
+  "wheel_build": false,
+  "resource_class": "medium",
+  "package_dir": "n/nettle",
+  "build_script": "nettle.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "v2-enabled": true,
+  "*": {
+    "build_script": "nettle.sh"
+  }
+}

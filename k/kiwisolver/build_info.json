@@ -1,0 +1,19 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "kiwisolver",
+  "language": "python",
+  "github_url": "https://github.com/nucleic/kiwi",
+  "version": "1.4.8",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "k/kiwisolver",
+  "default_branch": "main",
+  "build_script": "kiwisolver.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "kiwisolver.sh"
+  }
+}

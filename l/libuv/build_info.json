@@ -1,0 +1,20 @@
+{
+  "maintainer": "Purva",
+  "package_name": "libuv",
+  "language": "python",
+  "github_url": "https://github.com/libuv/libuv",
+  "version": "v1.44.2",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "light",
+  "package_dir": "l/libuv",
+  "default_branch": "v1.x",
+  "build_script": "libuv.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "libuv",
+  "*": {
+    "build_script": "libuv.sh"
+  }
+}

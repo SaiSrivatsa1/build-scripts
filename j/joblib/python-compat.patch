@@ -1,0 +1,1405 @@
+--- a/joblib/hashing.py
++++ b/joblib/hashing.py
+@@ -130,19 +130,19 @@
+     # function
+     dispatch[type(pickle.dump)] = save_global
+ 
+-    def _batch_setitems(self, items):
++    def _batch_setitems(self, items, *args):
+         # forces order of keys in dict to ensure consistent hash.
+         try:
+             # Trying first to compare dict assuming the type of keys is
+             # consistent and orderable.
+             # This fails on python 3 when keys are unorderable
+             # but we keep it in a try as it's faster.
+-            Pickler._batch_setitems(self, iter(sorted(items)))
++            Pickler._batch_setitems(self, iter(sorted(items)), *args)
+         except TypeError:
+             # If keys are unorderable, sorting them using their hash. This is
+             # slower but works in any case.
+             Pickler._batch_setitems(self, iter(sorted((hash(k), v)
+-                                                      for k, v in items)))
++                                                      for k, v in items)), *args)
+ 
+     def save_set(self, set_items):
+         # forces order of items in Set to ensure consistent hash
+diff --git a/joblib/externals/cloudpickle/__init__.py b/joblib/externals/cloudpickle/__init__.py
+index 58a8d08..9faf0b6 100644
+--- a/joblib/externals/cloudpickle/__init__.py
++++ b/joblib/externals/cloudpickle/__init__.py
+@@ -3,7 +3,7 @@ from .cloudpickle import *  # noqa
+ 
+ __doc__ = cloudpickle.__doc__
+ 
+-__version__ = "3.0.0"
++__version__ = "3.1.2"
+ 
+ __all__ = [  # noqa
+     "__version__",
+diff --git a/joblib/externals/cloudpickle/cloudpickle.py b/joblib/externals/cloudpickle/cloudpickle.py
+index eb43a96..e600b35 100644
+--- a/joblib/externals/cloudpickle/cloudpickle.py
++++ b/joblib/externals/cloudpickle/cloudpickle.py
+@@ -63,7 +63,7 @@ import itertools
+ import logging
+ import opcode
+ import pickle
+-from pickle import _getattribute
++from pickle import _getattribute as _pickle_getattribute
+ import platform
+ import struct
+ import sys
+@@ -126,7 +126,7 @@ def _lookup_class_or_track(class_tracker_id, class_def):
+ 
+ 
+ def register_pickle_by_value(module):
+-    """Register a module to make it functions and classes picklable by value.
++    """Register a module to make its functions and classes picklable by value.
+ 
+     By default, functions and classes that are attributes of an importable
+     module are to be pickled by reference, that is relying on re-importing
+@@ -192,6 +192,14 @@ def _is_registered_pickle_by_value(module):
+     return False
+ 
+ 
++if sys.version_info >= (3, 14):
++    def _getattribute(obj, name):
++        return _pickle_getattribute(obj, name.split('.'))
++else:
++    def _getattribute(obj, name):
++        return _pickle_getattribute(obj, name)[0]
++
++
+ def _whichmodule(obj, name):
+     """Find the module an object belongs to.
+ 
+@@ -213,12 +221,13 @@ def _whichmodule(obj, name):
+         # sys.modules
+         if (
+             module_name == "__main__"
++            or module_name == "__mp_main__"
+             or module is None
+             or not isinstance(module, types.ModuleType)
+         ):
+             continue
+         try:
+-            if _getattribute(module, name)[0] is obj:
++            if _getattribute(module, name) is obj:
+                 return module_name
+         except Exception:
+             pass
+@@ -292,7 +301,7 @@ def _lookup_module_and_qualname(obj, name=None):
+         return None
+ 
+     try:
+-        obj2, parent = _getattribute(module, name)
++        obj2 = _getattribute(module, name)
+     except AttributeError:
+         # obj was not found inside the module it points to
+         return None
+@@ -409,7 +418,10 @@ def _walk_global_ops(code):
+ 
+ def _extract_class_dict(cls):
+     """Retrieve a copy of the dict of a class without the inherited method."""
+-    clsdict = dict(cls.__dict__)  # copy dict proxy to a dict
++    # Hack to circumvent non-predictable memoization caused by string interning.
++    # See the inline comment in _class_setstate for details.
++    clsdict = {"".join(k): cls.__dict__[k] for k in sorted(cls.__dict__)}
++
+     if len(cls.__bases__) == 1:
+         inherited_dict = cls.__bases__[0].__dict__
+     else:
+@@ -533,9 +545,15 @@ def _make_skeleton_class(
+     The "extra" variable is meant to be a dict (or None) that can be used for
+     forward compatibility shall the need arise.
+     """
++    # We need to intern the keys of the type_kwargs dict to avoid having
++    # different pickles for the same dynamic class depending on whether it was
++    # dynamically created or reconstructed from a pickled stream.
++    type_kwargs = {sys.intern(k): v for k, v in type_kwargs.items()}
++
+     skeleton_class = types.new_class(
+         name, bases, {"metaclass": type_constructor}, lambda ns: ns.update(type_kwargs)
+     )
++
+     return _lookup_class_or_track(class_tracker_id, skeleton_class)
+ 
+ 
+@@ -694,8 +712,10 @@ def _function_getstate(func):
+     #   unpickling time by iterating over slotstate and calling setattr(func,
+     #   slotname, slotvalue)
+     slotstate = {
+-        "__name__": func.__name__,
+-        "__qualname__": func.__qualname__,
++        # Hack to circumvent non-predictable memoization caused by string interning.
++        # See the inline comment in _class_setstate for details.
++        "__name__": "".join(func.__name__),
++        "__qualname__": "".join(func.__qualname__),
+         "__annotations__": func.__annotations__,
+         "__kwdefaults__": func.__kwdefaults__,
+         "__defaults__": func.__defaults__,
+@@ -721,7 +741,9 @@ def _function_getstate(func):
+     )
+     slotstate["__globals__"] = f_globals
+ 
+-    state = func.__dict__
++    # Hack to circumvent non-predictable memoization caused by string interning.
++    # See the inline comment in _class_setstate for details.
++    state = {"".join(k): v for k, v in func.__dict__.items()}
+     return state, slotstate
+ 
+ 
+@@ -761,6 +783,12 @@ def _class_getstate(obj):
+ 
+     clsdict.pop("__dict__", None)  # unpicklable property object
+ 
++    if sys.version_info >= (3, 14):
++        # PEP-649/749: __annotate_func__ contains a closure that references the class
++        # dict. We need to exclude it from pickling. Python will recreate it when
++        # __annotations__ is accessed at unpickling time.
++        clsdict.pop("__annotate_func__", None)
++
+     return (clsdict, {})
+ 
+ 
+@@ -802,6 +830,19 @@ def _code_reduce(obj):
+     # of the specific type from types, for example:
+     # >>> from types import CodeType
+     # >>> help(CodeType)
++
++    # Hack to circumvent non-predictable memoization caused by string interning.
++    # See the inline comment in _class_setstate for details.
++    co_name = "".join(obj.co_name)
++
++    # Create shallow copies of these tuple to make cloudpickle payload deterministic.
++    # When creating a code object during load, copies of these four tuples are
++    # created, while in the main process, these tuples can be shared.
++    # By always creating copies, we make sure the resulting payload is deterministic.
++    co_names = tuple(name for name in obj.co_names)
++    co_varnames = tuple(name for name in obj.co_varnames)
++    co_freevars = tuple(name for name in obj.co_freevars)
++    co_cellvars = tuple(name for name in obj.co_cellvars)
+     if hasattr(obj, "co_exceptiontable"):
+         # Python 3.11 and later: there are some new attributes
+         # related to the enhanced exceptions.
+@@ -814,16 +855,16 @@ def _code_reduce(obj):
+             obj.co_flags,
+             obj.co_code,
+             obj.co_consts,
+-            obj.co_names,
+-            obj.co_varnames,
++            co_names,
++            co_varnames,
+             obj.co_filename,
+-            obj.co_name,
++            co_name,
+             obj.co_qualname,
+             obj.co_firstlineno,
+             obj.co_linetable,
+             obj.co_exceptiontable,
+-            obj.co_freevars,
+-            obj.co_cellvars,
++            co_freevars,
++            co_cellvars,
+         )
+     elif hasattr(obj, "co_linetable"):
+         # Python 3.10 and later: obj.co_lnotab is deprecated and constructor
+@@ -837,14 +878,14 @@ def _code_reduce(obj):
+             obj.co_flags,
+             obj.co_code,
+             obj.co_consts,
+-            obj.co_names,
+-            obj.co_varnames,
++            co_names,
++            co_varnames,
+             obj.co_filename,
+-            obj.co_name,
++            co_name,
+             obj.co_firstlineno,
+             obj.co_linetable,
+-            obj.co_freevars,
+-            obj.co_cellvars,
++            co_freevars,
++            co_cellvars,
+         )
+     elif hasattr(obj, "co_nmeta"):  # pragma: no cover
+         # "nogil" Python: modified attributes from 3.9
+@@ -859,15 +900,15 @@ def _code_reduce(obj):
+             obj.co_flags,
+             obj.co_code,
+             obj.co_consts,
+-            obj.co_varnames,
++            co_varnames,
+             obj.co_filename,
+-            obj.co_name,
++            co_name,
+             obj.co_firstlineno,
+             obj.co_lnotab,
+             obj.co_exc_handlers,
+             obj.co_jump_table,
+-            obj.co_freevars,
+-            obj.co_cellvars,
++            co_freevars,
++            co_cellvars,
+             obj.co_free2reg,
+             obj.co_cell2reg,
+         )
+@@ -882,14 +923,14 @@ def _code_reduce(obj):
+             obj.co_flags,
+             obj.co_code,
+             obj.co_consts,
+-            obj.co_names,
+-            obj.co_varnames,
++            co_names,
++            co_varnames,
+             obj.co_filename,
+-            obj.co_name,
++            co_name,
+             obj.co_firstlineno,
+             obj.co_lnotab,
+-            obj.co_freevars,
+-            obj.co_cellvars,
++            co_freevars,
++            co_cellvars,
+         )
+     return types.CodeType, args
+ 
+@@ -1127,11 +1168,38 @@ def _class_setstate(obj, state):
+         if attrname == "_abc_impl":
+             registry = attr
+         else:
++            # Note: setting attribute names on a class automatically triggers their
++            # interning in CPython:
++            # https://github.com/python/cpython/blob/v3.12.0/Objects/object.c#L957
++            #
++            # This means that to get deterministic pickling for a dynamic class that
++            # was initially defined in a different Python process, the pickler
++            # needs to ensure that dynamic class and function attribute names are
++            # systematically copied into a non-interned version to avoid
++            # unpredictable pickle payloads.
++            #
++            # Indeed the Pickler's memoizer relies on physical object identity to break
++            # cycles in the reference graph of the object being serialized.
+             setattr(obj, attrname, attr)
++
++    if sys.version_info >= (3, 13) and "__firstlineno__" in state:
++        # Set the Python 3.13+ only __firstlineno__  attribute one more time, as it
++        # will be automatically deleted by the `setattr(obj, attrname, attr)` call
++        # above when `attrname` is "__firstlineno__". We assume that preserving this
++        # information might be important for some users and that it not stale in the
++        # context of cloudpickle usage, hence legitimate to propagate. Furthermore it
++        # is necessary to do so to keep deterministic chained pickling as tested in
++        # test_deterministic_str_interning_for_chained_dynamic_class_pickling.
++        obj.__firstlineno__ = state["__firstlineno__"]
++
+     if registry is not None:
+         for subclass in registry:
+             obj.register(subclass)
+ 
++    # PEP-649/749: During pickling, we excluded the __annotate_func__ attribute but it
++    # will be created by Python. Subsequently, annotations will be recreated when
++    # __annotations__ is accessed.
++
+     return obj
+ 
+ 
+@@ -1243,12 +1311,9 @@ class Pickler(pickle.Pickler):
+     def dump(self, obj):
+         try:
+             return super().dump(obj)
+-        except RuntimeError as e:
+-            if len(e.args) > 0 and "recursion" in e.args[0]:
+-                msg = "Could not pickle object as excessively deep recursion required."
+-                raise pickle.PicklingError(msg) from e
+-            else:
+-                raise
++        except RecursionError as e:
++            msg = "Could not pickle object as excessively deep recursion required."
++            raise pickle.PicklingError(msg) from e
+ 
+     def __init__(self, file, protocol=None, buffer_callback=None):
+         if protocol is None:
+diff --git a/joblib/externals/cloudpickle/cloudpickle_fast.py b/joblib/externals/cloudpickle/cloudpickle_fast.py
+index 52d6732..20280f0 100644
+--- a/joblib/externals/cloudpickle/cloudpickle_fast.py
++++ b/joblib/externals/cloudpickle/cloudpickle_fast.py
+@@ -6,6 +6,7 @@ namespace.
+ 
+ See: tests/test_backward_compat.py
+ """
++
+ from . import cloudpickle
+ 
+ 
+diff --git a/joblib/externals/loky/__init__.py b/joblib/externals/loky/__init__.py
+index 5886d2a..852286a 100644
+--- a/joblib/externals/loky/__init__.py
++++ b/joblib/externals/loky/__init__.py
+@@ -3,6 +3,7 @@ It provides a robust and dynamic implementation os the
+ :class:`ProcessPoolExecutor` and a function :func:`get_reusable_executor` which
+ hide the pool management under the hood.
+ """
++
+ from concurrent.futures import (
+     ALL_COMPLETED,
+     FIRST_COMPLETED,
+@@ -41,4 +42,4 @@ __all__ = [
+ ]
+ 
+ 
+-__version__ = "3.4.1"
++__version__ = "3.5.6"
+diff --git a/joblib/externals/loky/backend/context.py b/joblib/externals/loky/backend/context.py
+index d0f5903..efd98bf 100644
+--- a/joblib/externals/loky/backend/context.py
++++ b/joblib/externals/loky/backend/context.py
+@@ -18,20 +18,15 @@ import warnings
+ import multiprocessing as mp
+ from multiprocessing import get_context as mp_get_context
+ from multiprocessing.context import BaseContext
++from concurrent.futures.process import _MAX_WINDOWS_WORKERS
+ 
+ 
+ from .process import LokyProcess, LokyInitMainProcess
+ 
+ # Apparently, on older Python versions, loky cannot work 61 workers on Windows
+ # but instead 60: ¯\_(ツ)_/¯
+-if sys.version_info >= (3, 8):
+-    from concurrent.futures.process import _MAX_WINDOWS_WORKERS
+-
+-    if sys.version_info < (3, 10):
+-        _MAX_WINDOWS_WORKERS = _MAX_WINDOWS_WORKERS - 1
+-else:
+-    # compat for versions before 3.8 which do not define this.
+-    _MAX_WINDOWS_WORKERS = 60
++if sys.version_info < (3, 10):
++    _MAX_WINDOWS_WORKERS = _MAX_WINDOWS_WORKERS - 1
+ 
+ START_METHODS = ["loky", "loky_init_main", "spawn"]
+ if sys.platform != "win32":
+@@ -189,8 +184,8 @@ def _cpu_count_affinity(os_cpu_count):
+         except NotImplementedError:
+             pass
+ 
+-    # On PyPy and possibly other platforms, os.sched_getaffinity does not exist
+-    # or raises NotImplementedError, let's try with the psutil if installed.
++    # On some platforms, os.sched_getaffinity does not exist or raises
++    # NotImplementedError, let's try with the psutil if installed.
+     try:
+         import psutil
+ 
+@@ -203,7 +198,7 @@ def _cpu_count_affinity(os_cpu_count):
+             sys.platform == "linux"
+             and os.environ.get("LOKY_MAX_CPU_COUNT") is None
+         ):
+-            # PyPy does not implement os.sched_getaffinity on Linux which
++            # Some platforms don't implement os.sched_getaffinity on Linux which
+             # can cause severe oversubscription problems. Better warn the
+             # user in this particularly pathological case which can wreck
+             # havoc, typically on CI workers.
+@@ -247,33 +242,11 @@ def _count_physical_cores():
+     # Not cached yet, find it
+     try:
+         if sys.platform == "linux":
+-            cpu_info = subprocess.run(
+-                "lscpu --parse=core".split(), capture_output=True, text=True
+-            )
+-            cpu_info = cpu_info.stdout.splitlines()
+-            cpu_info = {line for line in cpu_info if not line.startswith("#")}
+-            cpu_count_physical = len(cpu_info)
++            cpu_count_physical = _count_physical_cores_linux()
+         elif sys.platform == "win32":
+-            cpu_info = subprocess.run(
+-                "wmic CPU Get NumberOfCores /Format:csv".split(),
+-                capture_output=True,
+-                text=True,
+-            )
+-            cpu_info = cpu_info.stdout.splitlines()
+-            cpu_info = [
+-                l.split(",")[1]
+-                for l in cpu_info
+-                if (l and l != "Node,NumberOfCores")
+-            ]
+-            cpu_count_physical = sum(map(int, cpu_info))
++            cpu_count_physical = _count_physical_cores_win32()
+         elif sys.platform == "darwin":
+-            cpu_info = subprocess.run(
+-                "sysctl -n hw.physicalcpu".split(),
+-                capture_output=True,
+-                text=True,
+-            )
+-            cpu_info = cpu_info.stdout
+-            cpu_count_physical = int(cpu_info)
++            cpu_count_physical = _count_physical_cores_darwin()
+         else:
+             raise NotImplementedError(f"unsupported platform: {sys.platform}")
+ 
+@@ -291,6 +264,60 @@ def _count_physical_cores():
+     return cpu_count_physical, exception
+ 
+ 
++def _count_physical_cores_linux():
++    try:
++        cpu_info = subprocess.run(
++            "lscpu --parse=core".split(), capture_output=True, text=True
++        )
++        cpu_info = cpu_info.stdout.splitlines()
++        cpu_info = {line for line in cpu_info if not line.startswith("#")}
++        return len(cpu_info)
++    except:
++        pass  # fallback to /proc/cpuinfo
++
++    cpu_info = subprocess.run(
++        "cat /proc/cpuinfo".split(), capture_output=True, text=True
++    )
++    cpu_info = cpu_info.stdout.splitlines()
++    cpu_info = {line for line in cpu_info if line.startswith("core id")}
++    return len(cpu_info)
++
++
++def _count_physical_cores_win32():
++    try:
++        cmd = "-Command (Get-CimInstance -ClassName Win32_Processor).NumberOfCores"
++        cpu_info = subprocess.run(
++            f"powershell.exe {cmd}".split(),
++            capture_output=True,
++            text=True,
++        )
++        cpu_info = cpu_info.stdout.splitlines()
++        return int(cpu_info[0])
++    except:
++        pass  # fallback to wmic (older Windows versions; deprecated now)
++
++    cpu_info = subprocess.run(
++        "wmic CPU Get NumberOfCores /Format:csv".split(),
++        capture_output=True,
++        text=True,
++    )
++    cpu_info = cpu_info.stdout.splitlines()
++    cpu_info = [
++        l.split(",")[1] for l in cpu_info if (l and l != "Node,NumberOfCores")
++    ]
++    return sum(map(int, cpu_info))
++
++
++def _count_physical_cores_darwin():
++    cpu_info = subprocess.run(
++        "sysctl -n hw.physicalcpu".split(),
++        capture_output=True,
++        text=True,
++    )
++    cpu_info = cpu_info.stdout
++    return int(cpu_info)
++
++
+ class LokyContext(BaseContext):
+     """Context relying on the LokyProcess."""
+ 
+diff --git a/joblib/externals/loky/backend/fork_exec.py b/joblib/externals/loky/backend/fork_exec.py
+index 2353c42..f5b7ca6 100644
+--- a/joblib/externals/loky/backend/fork_exec.py
++++ b/joblib/externals/loky/backend/fork_exec.py
+@@ -4,40 +4,70 @@
+ #
+ # author: Thomas Moreau and Olivier Grisel
+ #
+-import os
+ import sys
++import os
++import subprocess
+ 
+ 
+-def close_fds(keep_fds):  # pragma: no cover
+-    """Close all the file descriptors except those in keep_fds."""
+-
+-    # Make sure to keep stdout and stderr open for logging purpose
+-    keep_fds = {*keep_fds, 1, 2}
+-
+-    # We try to retrieve all the open fds
+-    try:
+-        open_fds = {int(fd) for fd in os.listdir("/proc/self/fd")}
+-    except FileNotFoundError:
+-        import resource
+-
+-        max_nfds = resource.getrlimit(resource.RLIMIT_NOFILE)[0]
+-        open_fds = {*range(max_nfds)}
+-
+-    for i in open_fds - keep_fds:
+-        try:
+-            os.close(i)
+-        except OSError:
+-            pass
++def fork_exec(cmd, keep_fds, env=None):
++    import _posixsubprocess
+ 
++    # Encoded command args as bytes:
++    cmd = [os.fsencode(arg) for arg in cmd]
+ 
+-def fork_exec(cmd, keep_fds, env=None):
+-    # copy the environment variables to set in the child process
++    # Copy the environment variables to set in the child process (also encoded
++    # as bytes).
+     env = env or {}
+-    child_env = {**os.environ, **env}
++    env = {**os.environ, **env}
++    encoded_env = []
++    for key, value in env.items():
++        encoded_env.append(os.fsencode(f"{key}={value}"))
+ 
+-    pid = os.fork()
+-    if pid == 0:  # pragma: no cover
+-        close_fds(keep_fds)
+-        os.execve(sys.executable, cmd, child_env)
++    # Fds with fileno larger than 3 (stdin=0, stdout=1, stderr=2) are be closed
++    # in the child process, except for those passed in keep_fds.
++    keep_fds = tuple(sorted(map(int, keep_fds)))
++    errpipe_read, errpipe_write = os.pipe()
++
++    if sys.version_info >= (3, 14):
++        # Python >= 3.14 removed allow_vfork from _posixsubprocess.fork_exec,
++        # see https://github.com/python/cpython/pull/121383
++        pgid_to_set = [-1]
++        allow_vfork = []
++    elif sys.version_info >= (3, 11):
++        # Python 3.11 - 3.13 has allow_vfork in _posixsubprocess.fork_exec
++        pgid_to_set = [-1]
++        allow_vfork = [subprocess._USE_VFORK]
+     else:
+-        return pid
++        # Python < 3.11
++        pgid_to_set = []
++        allow_vfork = []
++
++    try:
++        return _posixsubprocess.fork_exec(
++            cmd,  # args
++            cmd[0:1],  # executable_list
++            True,  # close_fds
++            keep_fds,  # pass_fds
++            None,  # cwd
++            encoded_env,  # env
++            -1,  # p2cread
++            -1,  # p2cwrite
++            -1,  # c2pread
++            -1,  # c2pwrite
++            -1,  # errread
++            -1,  # errwrite
++            errpipe_read,  # errpipe_read
++            errpipe_write,  # errpipe_write
++            False,  # restore_signal
++            False,  # call_setsid
++            *pgid_to_set,  # pgid_to_set
++            None,  # gid
++            None,  # extra_groups
++            None,  # uid
++            -1,  # child_umask
++            None,  # preexec_fn
++            *allow_vfork,  # extra flag if vfork is available
++        )
++    finally:
++        os.close(errpipe_read)
++        os.close(errpipe_write)
+diff --git a/joblib/externals/loky/backend/popen_loky_posix.py b/joblib/externals/loky/backend/popen_loky_posix.py
+index 74395be..5875303 100644
+--- a/joblib/externals/loky/backend/popen_loky_posix.py
++++ b/joblib/externals/loky/backend/popen_loky_posix.py
+@@ -119,8 +119,8 @@ class Popen:
+             reduction._mk_inheritable(child_w)
+             reduction._mk_inheritable(tracker_fd)
+             self._fds += [child_r, child_w, tracker_fd]
+-            if sys.version_info >= (3, 8) and os.name == "posix":
+-                mp_tracker_fd = prep_data["mp_tracker_args"]["fd"]
++            if os.name == "posix":
++                mp_tracker_fd = prep_data["mp_tracker_fd"]
+                 self.duplicate_for_child(mp_tracker_fd)
+ 
+             from .fork_exec import fork_exec
+diff --git a/joblib/externals/loky/backend/reduction.py b/joblib/externals/loky/backend/reduction.py
+index bed32ba..c6f9297 100644
+--- a/joblib/externals/loky/backend/reduction.py
++++ b/joblib/externals/loky/backend/reduction.py
+@@ -53,13 +53,12 @@ register(type(_C().f), _reduce_method)
+ register(type(_C.h), _reduce_method)
+ 
+ 
+-if not hasattr(sys, "pypy_version_info"):
+-    # PyPy uses functions instead of method_descriptors and wrapper_descriptors
+-    def _reduce_method_descriptor(m):
+-        return getattr, (m.__objclass__, m.__name__)
++def _reduce_method_descriptor(m):
++    return getattr, (m.__objclass__, m.__name__)
+ 
+-    register(type(list.append), _reduce_method_descriptor)
+-    register(type(int.__add__), _reduce_method_descriptor)
++
++register(type(list.append), _reduce_method_descriptor)
++register(type(int.__add__), _reduce_method_descriptor)
+ 
+ 
+ # Make partial func pickable
+diff --git a/joblib/externals/loky/backend/resource_tracker.py b/joblib/externals/loky/backend/resource_tracker.py
+index 25204a7..144efe2 100644
+--- a/joblib/externals/loky/backend/resource_tracker.py
++++ b/joblib/externals/loky/backend/resource_tracker.py
+@@ -4,16 +4,11 @@
+ #
+ # author: Thomas Moreau
+ #
+-# adapted from multiprocessing/semaphore_tracker.py  (17/02/2017)
+-#  * include custom spawnv_passfds to start the process
+-#  * add some VERBOSE logging
+-#
+-# TODO: multiprocessing.resource_tracker was contributed to Python 3.8 so
+-# once loky drops support for Python 3.7 it might be possible to stop
+-# maintaining this loky-specific fork. As a consequence, it might also be
+-# possible to stop maintaining the loky.backend.synchronize fork of
+-# multiprocessing.synchronize.
+-
++# Adapted from multiprocessing/resource_tracker.py
++#  * add some VERBOSE logging,
++#  * add support to track folders,
++#  * add Windows support,
++#  * refcounting scheme to avoid unlinking resources still in use.
+ #
+ # On Unix we run a server process which keeps track of unlinked
+ # resources. The server ignores SIGINT and SIGTERM and reads from a
+@@ -40,7 +35,7 @@
+ # Note that this behavior differs from CPython's resource_tracker, which only
+ # implements list of shared resources, and not a proper refcounting scheme.
+ # Also, CPython's resource tracker will only attempt to cleanup those shared
+-# resources once all procsses connected to the resouce tracker have exited.
++# resources once all processes connected to the resource tracker have exited.
+ 
+ 
+ import os
+@@ -48,9 +43,10 @@ import shutil
+ import sys
+ import signal
+ import warnings
+-import threading
+-from _multiprocessing import sem_unlink
+ from multiprocessing import util
++from multiprocessing.resource_tracker import (
++    ResourceTracker as _ResourceTracker,
++)
+ 
+ from . import spawn
+ 
+@@ -65,137 +61,189 @@ __all__ = ["ensure_running", "register", "unregister"]
+ _HAVE_SIGMASK = hasattr(signal, "pthread_sigmask")
+ _IGNORED_SIGNALS = (signal.SIGINT, signal.SIGTERM)
+ 
+-_CLEANUP_FUNCS = {"folder": shutil.rmtree, "file": os.unlink}
++
++def cleanup_noop(name):
++    raise RuntimeError("noop should never be registered or cleaned up")
++
++
++_CLEANUP_FUNCS = {
++    "noop": cleanup_noop,
++    "folder": shutil.rmtree,
++    "file": os.unlink,
++}
+ 
+ if os.name == "posix":
+-    _CLEANUP_FUNCS["semlock"] = sem_unlink
++    import _multiprocessing
++
++    # Use sem_unlink() to clean up named semaphores.
++    #
++    # sem_unlink() may be missing if the Python build process detected the
++    # absence of POSIX named semaphores. In that case, no named semaphores were
++    # ever opened, so no cleanup would be necessary.
++    if hasattr(_multiprocessing, "sem_unlink"):
++        _CLEANUP_FUNCS.update(
++            {
++                "semlock": _multiprocessing.sem_unlink,
++            }
++        )
+ 
+ 
+ VERBOSE = False
+ 
+ 
+-class ResourceTracker:
+-    def __init__(self):
+-        self._lock = threading.Lock()
+-        self._fd = None
+-        self._pid = None
++class ResourceTracker(_ResourceTracker):
++    """Resource tracker with refcounting scheme.
++
++    This class is an extension of the multiprocessing ResourceTracker class
++    which implements a reference counting scheme to avoid unlinking shared
++    resources still in use in other processes.
++
++    This feature is notably used by `joblib.Parallel` to share temporary
++    folders and memory mapped files between the main process and the worker
++    processes.
+ 
+-    def getfd(self):
+-        self.ensure_running()
+-        return self._fd
++    The actual implementation of the refcounting scheme is in the main
++    function, which is run in a dedicated process.
++    """
++
++    def maybe_unlink(self, name, rtype):
++        """Decrement the refcount of a resource, and delete it if it hits 0"""
++        self._send("MAYBE_UNLINK", name, rtype)
+ 
+     def ensure_running(self):
+         """Make sure that resource tracker process is running.
+ 
+         This can be run from any process.  Usually a child process will use
+-        the resource created by its parent."""
+-        with self._lock:
+-            if self._fd is not None:
+-                # resource tracker was launched before, is it still running?
+-                if self._check_alive():
+-                    # => still alive
+-                    return
+-                # => dead, launch it again
+-                os.close(self._fd)
+-                if os.name == "posix":
+-                    try:
+-                        # At this point, the resource_tracker process has been
+-                        # killed or crashed. Let's remove the process entry
+-                        # from the process table to avoid zombie processes.
+-                        os.waitpid(self._pid, 0)
+-                    except OSError:
+-                        # The process was terminated or is a child from an
+-                        # ancestor of the current process.
+-                        pass
+-                self._fd = None
+-                self._pid = None
++        the resource created by its parent.
++
++        This function is necessary for backward compatibility with python
++        versions before 3.13.7.
++        """
++        return self._ensure_running_and_write()
++
++    def _teardown_dead_process(self):
++        # Override this function for compatibility with windows and
++        # for python version before 3.13.7
+ 
+-                warnings.warn(
+-                    "resource_tracker: process died unexpectedly, "
+-                    "relaunching.  Some folders/sempahores might "
+-                    "leak."
+-                )
++        # At this point, the resource_tracker process has been killed
++        # or crashed.
++        os.close(self._fd)
+ 
+-            fds_to_pass = []
++        # Let's remove the process entry from the process table on POSIX system
++        # to avoid zombie processes.
++        if os.name == "posix":
+             try:
+-                fds_to_pass.append(sys.stderr.fileno())
+-            except Exception:
++                # _pid can be None if this process is a child from another
++                # python process, which has started the resource_tracker.
++                if self._pid is not None:
++                    os.waitpid(self._pid, 0)
++            except OSError:
++                # The resource_tracker has already been terminated.
+                 pass
++        self._fd = None
++        self._pid = None
+ 
+-            r, w = os.pipe()
+-            if sys.platform == "win32":
+-                _r = duplicate(msvcrt.get_osfhandle(r), inheritable=True)
+-                os.close(r)
+-                r = _r
++        warnings.warn(
++            "resource_tracker: process died unexpectedly, relaunching. "
++            "Some folders/semaphores might leak."
++        )
+ 
+-            cmd = f"from {main.__module__} import main; main({r}, {VERBOSE})"
+-            try:
+-                fds_to_pass.append(r)
+-                # process will out live us, so no need to wait on pid
+-                exe = spawn.get_executable()
+-                args = [exe, *util._args_from_interpreter_flags(), "-c", cmd]
+-                util.debug(f"launching resource tracker: {args}")
+-                # bpo-33613: Register a signal mask that will block the
+-                # signals.  This signal mask will be inherited by the child
+-                # that is going to be spawned and will protect the child from a
+-                # race condition that can make the child die before it
+-                # registers signal handlers for SIGINT and SIGTERM. The mask is
+-                # unregistered after spawning the child.
+-                try:
+-                    if _HAVE_SIGMASK:
+-                        signal.pthread_sigmask(
+-                            signal.SIG_BLOCK, _IGNORED_SIGNALS
+-                        )
+-                    pid = spawnv_passfds(exe, args, fds_to_pass)
+-                finally:
+-                    if _HAVE_SIGMASK:
+-                        signal.pthread_sigmask(
+-                            signal.SIG_UNBLOCK, _IGNORED_SIGNALS
+-                        )
+-            except BaseException:
+-                os.close(w)
+-                raise
+-            else:
+-                self._fd = w
+-                self._pid = pid
+-            finally:
+-                if sys.platform == "win32":
+-                    _winapi.CloseHandle(r)
+-                else:
+-                    os.close(r)
++    def _launch(self):
++        # This is the overridden part of the resource tracker, which launches
++        # loky's version, which is compatible with windows and allow to track
++        # folders with external ref counting.
+ 
+-    def _check_alive(self):
+-        """Check for the existence of the resource tracker process."""
++        fds_to_pass = []
+         try:
+-            self._send("PROBE", "", "")
+-        except BrokenPipeError:
+-            return False
++            fds_to_pass.append(sys.stderr.fileno())
++        except Exception:
++            pass
++
++        # Create a pipe for posix and windows
++        r, w = os.pipe()
++        if sys.platform == "win32":
++            _r = duplicate(msvcrt.get_osfhandle(r), inheritable=True)
++            os.close(r)
++            r = _r
++
++        cmd = f"from {main.__module__} import main; main({r}, {VERBOSE})"
++        try:
++            fds_to_pass.append(r)
++            # process will out live us, so no need to wait on pid
++            exe = spawn.get_executable()
++            args = [exe, *util._args_from_interpreter_flags(), "-c", cmd]
++            util.debug(f"launching resource tracker: {args}")
++            # bpo-33613: Register a signal mask that will block the
++            # signals.  This signal mask will be inherited by the child
++            # that is going to be spawned and will protect the child from a
++            # race condition that can make the child die before it
++            # registers signal handlers for SIGINT and SIGTERM. The mask is
++            # unregistered after spawning the child.
++            try:
++                if _HAVE_SIGMASK:
++                    signal.pthread_sigmask(signal.SIG_BLOCK, _IGNORED_SIGNALS)
++                pid = spawnv_passfds(exe, args, fds_to_pass)
++            finally:
++                if _HAVE_SIGMASK:
++                    signal.pthread_sigmask(
++                        signal.SIG_UNBLOCK, _IGNORED_SIGNALS
++                    )
++        except BaseException:
++            os.close(w)
++            raise
+         else:
+-            return True
++            self._fd = w
++            self._pid = pid
++        finally:
++            if sys.platform == "win32":
++                _winapi.CloseHandle(r)
++            else:
++                os.close(r)
+ 
+-    def register(self, name, rtype):
+-        """Register a named resource, and increment its refcount."""
+-        self.ensure_running()
+-        self._send("REGISTER", name, rtype)
++    def _ensure_running_and_write(self, msg=None):
++        """Make sure that resource tracker process is running.
+ 
+-    def unregister(self, name, rtype):
+-        """Unregister a named resource with resource tracker."""
+-        self.ensure_running()
+-        self._send("UNREGISTER", name, rtype)
++        This can be run from any process.  Usually a child process will use
++        the resource created by its parent.
+ 
+-    def maybe_unlink(self, name, rtype):
+-        """Decrement the refcount of a resource, and delete it if it hits 0"""
+-        self.ensure_running()
+-        self._send("MAYBE_UNLINK", name, rtype)
+ 
+-    def _send(self, cmd, name, rtype):
+-        if len(name) > 512:
+-            # posix guarantees that writes to a pipe of less than PIPE_BUF
+-            # bytes are atomic, and that PIPE_BUF >= 512
+-            raise ValueError("name too long")
+-        msg = f"{cmd}:{name}:{rtype}\n".encode("ascii")
++        This function is added for compatibility with python version before 3.13.7.
++        """
++        with self._lock:
++            if (
++                self._fd is not None
++            ):  # resource tracker was launched before, is it still running?
++                if msg is None:
++                    to_send = b"PROBE:0:noop\n"
++                else:
++                    to_send = msg
++                try:
++                    self._write(to_send)
++                except OSError:
++                    self._teardown_dead_process()
++                    self._launch()
++
++                msg = None  # message was sent in probe
++            else:
++                self._launch()
++
++        if msg is not None:
++            self._write(msg)
++
++    def _write(self, msg):
+         nbytes = os.write(self._fd, msg)
+-        assert nbytes == len(msg)
++        assert nbytes == len(msg), f"{nbytes=} != {len(msg)=}"
++
++    def __del__(self):
++        # ignore error due to trying to clean up child process which has already been
++        # shutdown on windows. See https://github.com/joblib/loky/pull/450
++        # This is only required if __del__ is defined
++        if not hasattr(_ResourceTracker, "__del__"):
++            return
++        try:
++            super().__del__()
++        except ChildProcessError:
++            pass
+ 
+ 
+ _resource_tracker = ResourceTracker()
+@@ -208,10 +256,10 @@ getfd = _resource_tracker.getfd
+ 
+ def main(fd, verbose=0):
+     """Run resource tracker."""
+-    # protect the process from ^C and "killall python" etc
+     if verbose:
+         util.log_to_stderr(level=util.DEBUG)
+ 
++    # protect the process from ^C and "killall python" etc
+     signal.signal(signal.SIGINT, signal.SIG_IGN)
+     signal.signal(signal.SIGTERM, signal.SIG_IGN)
+ 
+@@ -228,15 +276,13 @@ def main(fd, verbose=0):
+         util.debug("Main resource tracker is running")
+ 
+     registry = {rtype: {} for rtype in _CLEANUP_FUNCS.keys()}
++
+     try:
+-        # keep track of registered/unregistered resources
+         if sys.platform == "win32":
+             fd = msvcrt.open_osfhandle(fd, os.O_RDONLY)
++        # keep track of registered/unregistered resources
+         with open(fd, "rb") as f:
+-            while True:
+-                line = f.readline()
+-                if line == b"":  # EOF
+-                    break
++            for line in f:
+                 try:
+                     splitted = line.strip().decode("ascii").split(":")
+                     # name can potentially contain separator symbols (for
+@@ -247,9 +293,6 @@ def main(fd, verbose=0):
+                         splitted[-1],
+                     )
+ 
+-                    if cmd == "PROBE":
+-                        continue
+-
+                     if rtype not in _CLEANUP_FUNCS:
+                         raise ValueError(
+                             f"Cannot register {name} for automatic cleanup: "
+@@ -258,7 +301,9 @@ def main(fd, verbose=0):
+                             f"{list(_CLEANUP_FUNCS.keys())}"
+                         )
+ 
+-                    if cmd == "REGISTER":
++                    if cmd == "PROBE":
++                        pass
++                    elif cmd == "REGISTER":
+                         if name not in registry[rtype]:
+                             registry[rtype][name] = 1
+                         else:
+@@ -348,25 +393,13 @@ def main(fd, verbose=0):
+         util.debug("resource tracker shut down")
+ 
+ 
+-#
+-# Start a program with only specified fds kept open
+-#
+-
+-
+ def spawnv_passfds(path, args, passfds):
+-    passfds = sorted(passfds)
+     if sys.platform != "win32":
+-        errpipe_read, errpipe_write = os.pipe()
+-        try:
+-            from .reduction import _mk_inheritable
+-            from .fork_exec import fork_exec
+-
+-            _pass = [_mk_inheritable(fd) for fd in passfds]
+-            return fork_exec(args, _pass)
+-        finally:
+-            os.close(errpipe_read)
+-            os.close(errpipe_write)
++        args = [arg.encode("utf-8") for arg in args]
++        path = path.encode("utf-8")
++        return util.spawnv_passfds(path, args, passfds)
+     else:
++        passfds = sorted(passfds)
+         cmd = " ".join(f'"{x}"' for x in args)
+         try:
+             _, ht, pid, _ = _winapi.CreateProcess(
+diff --git a/joblib/externals/loky/backend/spawn.py b/joblib/externals/loky/backend/spawn.py
+index d011c39..9a6ef9d 100644
+--- a/joblib/externals/loky/backend/spawn.py
++++ b/joblib/externals/loky/backend/spawn.py
+@@ -82,13 +82,12 @@ def get_preparation_data(name, init_main_module=True):
+     from .resource_tracker import _resource_tracker
+ 
+     _resource_tracker.ensure_running()
+-    d["tracker_args"] = {"pid": _resource_tracker._pid}
+     if sys.platform == "win32":
+-        d["tracker_args"]["fh"] = msvcrt.get_osfhandle(_resource_tracker._fd)
++        d["tracker_fd"] = msvcrt.get_osfhandle(_resource_tracker._fd)
+     else:
+-        d["tracker_args"]["fd"] = _resource_tracker._fd
++        d["tracker_fd"] = _resource_tracker._fd
+ 
+-    if sys.version_info >= (3, 8) and os.name == "posix":
++    if os.name == "posix":
+         # joblib/loky#242: allow loky processes to retrieve the resource
+         # tracker of their parent in case the child processes depickles
+         # shared_memory objects, that are still tracked by multiprocessing's
+@@ -105,10 +104,7 @@ def get_preparation_data(name, init_main_module=True):
+         # process is created (othewise the child won't be able to use it if it
+         # is created later on)
+         mp_resource_tracker.ensure_running()
+-        d["mp_tracker_args"] = {
+-            "fd": mp_resource_tracker._fd,
+-            "pid": mp_resource_tracker._pid,
+-        }
++        d["mp_tracker_fd"] = mp_resource_tracker._fd
+ 
+     # Figure out whether to initialise main in the subprocess as a module
+     # or through direct execution (or to leave it alone entirely)
+@@ -172,23 +168,21 @@ def prepare(data, parent_sentinel=None):
+     if "orig_dir" in data:
+         process.ORIGINAL_DIR = data["orig_dir"]
+ 
+-    if "mp_tracker_args" in data:
++    if "mp_tracker_fd" in data:
+         from multiprocessing.resource_tracker import (
+             _resource_tracker as mp_resource_tracker,
+         )
+ 
+-        mp_resource_tracker._fd = data["mp_tracker_args"]["fd"]
+-        mp_resource_tracker._pid = data["mp_tracker_args"]["pid"]
+-    if "tracker_args" in data:
++        mp_resource_tracker._fd = data["mp_tracker_fd"]
++    if "tracker_fd" in data:
+         from .resource_tracker import _resource_tracker
+ 
+-        _resource_tracker._pid = data["tracker_args"]["pid"]
+         if sys.platform == "win32":
+-            handle = data["tracker_args"]["fh"]
++            handle = data["tracker_fd"]
+             handle = duplicate(handle, source_process=parent_sentinel)
+             _resource_tracker._fd = msvcrt.open_osfhandle(handle, os.O_RDONLY)
+         else:
+-            _resource_tracker._fd = data["tracker_args"]["fd"]
++            _resource_tracker._fd = data["tracker_fd"]
+ 
+     if "init_main_from_name" in data:
+         _fixup_main_from_name(data["init_main_from_name"])
+diff --git a/joblib/externals/loky/cloudpickle_wrapper.py b/joblib/externals/loky/cloudpickle_wrapper.py
+index 099debc..90e5d10 100644
+--- a/joblib/externals/loky/cloudpickle_wrapper.py
++++ b/joblib/externals/loky/cloudpickle_wrapper.py
+@@ -54,7 +54,7 @@ def _wrap_objects_when_needed(obj):
+             **{
+                 k: _wrap_objects_when_needed(v)
+                 for k, v in obj.keywords.items()
+-            }
++            },
+         )
+     if callable(obj):
+         # Need wrap if the object is a function defined in a local scope of
+diff --git a/joblib/externals/loky/process_executor.py b/joblib/externals/loky/process_executor.py
+index 3040719..3f32994 100644
+--- a/joblib/externals/loky/process_executor.py
++++ b/joblib/externals/loky/process_executor.py
+@@ -58,6 +58,7 @@ Process #1..n:
+ __author__ = "Thomas Moreau (thomas.moreau.2010@gmail.com)"
+ 
+ 
++import faulthandler
+ import os
+ import gc
+ import sys
+@@ -192,7 +193,7 @@ def _python_exit():
+     items = list(_threads_wakeups.items())
+     if len(items) > 0:
+         mp.util.debug(
+-            "Interpreter shutting down. Waking up {len(items)}"
++            f"Interpreter shutting down. Waking up {len(items)}"
+             f"executor_manager_thread:\n{items}"
+         )
+ 
+@@ -205,8 +206,7 @@ def _python_exit():
+     # Collect the executor_manager_thread's to make sure we exit cleanly.
+     for thread, _ in items:
+         # This locks is to prevent situations where an executor is gc'ed in one
+-        # thread while the atexit finalizer is running in another thread. This
+-        # can happen when joblib is used in pypy for instance.
++        # thread while the atexit finalizer is running in another thread.
+         with _global_shutdown_lock:
+             thread.join()
+ 
+@@ -306,9 +306,11 @@ class _SafeQueue(Queue):
+         pending_work_items=None,
+         running_work_items=None,
+         thread_wakeup=None,
++        shutdown_lock=None,
+         reducers=None,
+     ):
+         self.thread_wakeup = thread_wakeup
++        self.shutdown_lock = shutdown_lock
+         self.pending_work_items = pending_work_items
+         self.running_work_items = running_work_items
+         super().__init__(max_size, reducers=reducers, ctx=ctx)
+@@ -337,7 +339,8 @@ class _SafeQueue(Queue):
+             if work_item is not None:
+                 work_item.future.set_exception(raised_error)
+                 del work_item
+-            self.thread_wakeup.wakeup()
++            with self.shutdown_lock:
++                self.thread_wakeup.wakeup()
+         else:
+             super()._on_queue_feeder_error(e, obj)
+ 
+@@ -375,6 +378,28 @@ def _sendback_result(result_queue, work_id, result=None, exception=None):
+         result_queue.put(_ResultItem(work_id, exception=exc))
+ 
+ 
++def _enable_faulthandler_if_needed():
++    if "PYTHONFAULTHANDLER" in os.environ:
++        # Respect the environment variable to configure faulthandler. This
++        # makes it possible to never enable faulthandler in the loky workers by
++        # setting PYTHONFAULTHANDLER=0 explicitly in the environment.
++        mp.util.debug(
++            f"faulthandler explicitly configured by environment variable: "
++            f"PYTHONFAULTHANDLER={os.environ['PYTHONFAULTHANDLER']}."
++        )
++    else:
++        if faulthandler.is_enabled():
++            # Fault handler is already enabled, possibly via a custom
++            # initializer to customize the behavior.
++            mp.util.debug("faulthandler already enabled.")
++        else:
++            # Enable faulthandler by default with default paramaters otherwise.
++            mp.util.debug(
++                "Enabling faulthandler to report tracebacks on worker crashes."
++            )
++            faulthandler.enable()
++
++
+ def _process_worker(
+     call_queue,
+     result_queue,
+@@ -421,6 +446,8 @@ def _process_worker(
+     pid = os.getpid()
+ 
+     mp.util.debug(f"Worker started with timeout={timeout}")
++    _enable_faulthandler_if_needed()
++
+     while True:
+         try:
+             call_item = call_queue.get(block=True, timeout=timeout)
+@@ -494,7 +521,7 @@ def _process_worker(
+                     # The GC managed to free the memory: everything is fine.
+                     continue
+ 
+-                # The process is leaking memory: let the main process
++                # The process is leaking memory: let the master process
+                 # know that we need to start a new worker.
+                 mp.util.info("Memory leak detected: shutting down worker")
+                 result_queue.put(pid)
+@@ -710,7 +737,10 @@ class _ExecutorManagerThread(threading.Thread):
+                 "terminated. This could be caused by a segmentation fault "
+                 "while calling the function or by an excessive memory usage "
+                 "causing the Operating System to kill the worker.\n"
+-                f"{exit_codes}"
++                f"{exit_codes}\n"
++                "Detailed tracebacks of the workers should have been printed "
++                "to stderr in the executor process if faulthandler was not "
++                "disabled."
+             )
+ 
+         self.thread_wakeup.clear()
+@@ -1014,7 +1044,6 @@ BrokenExecutor = BrokenProcessPool
+ 
+ 
+ class ShutdownExecutorError(RuntimeError):
+-
+     """
+     Raised when a ProcessPoolExecutor is shutdown while a future was in the
+     running or pending state.
+@@ -1141,6 +1170,7 @@ class ProcessPoolExecutor(Executor):
+             pending_work_items=self._pending_work_items,
+             running_work_items=self._running_work_items,
+             thread_wakeup=self._executor_manager_thread_wakeup,
++            shutdown_lock=self._shutdown_lock,
+             reducers=job_reducers,
+             ctx=self._context,
+         )
+@@ -1233,7 +1263,7 @@ class ProcessPoolExecutor(Executor):
+             # This check avoids spawning new processes at exit.
+             if _global_shutdown:
+                 raise RuntimeError(
+-                    "cannot schedule new futures after " "interpreter shutdown"
++                    "cannot schedule new futures after interpreter shutdown"
+                 )
+ 
+             f = Future()
+diff --git a/joblib/externals/loky/reusable_executor.py b/joblib/externals/loky/reusable_executor.py
+index ad016fd..faf604c 100644
+--- a/joblib/externals/loky/reusable_executor.py
++++ b/joblib/externals/loky/reusable_executor.py
+@@ -192,11 +192,16 @@ class _ReusablePoolExecutor(ProcessPoolExecutor):
+                     executor._flags.broken
+                     or executor._flags.shutdown
+                     or not reuse
++                    or executor.queue_size < max_workers
+                 ):
+                     if executor._flags.broken:
+                         reason = "broken"
+                     elif executor._flags.shutdown:
+                         reason = "shutdown"
++                    elif executor.queue_size < max_workers:
++                        # Do not reuse the executor if the queue size is too
++                        # small as this would lead to limited parallelism.
++                        reason = "queue size is too small"
+                     else:
+                         reason = "arguments have changed"
+                     mp.util.debug(
+@@ -279,7 +284,11 @@ class _ReusablePoolExecutor(ProcessPoolExecutor):
+     def _setup_queues(self, job_reducers, result_reducers):
+         # As this executor can be resized, use a large queue size to avoid
+         # underestimating capacity and introducing overhead
+-        queue_size = 2 * cpu_count() + EXTRA_QUEUED_CALLS
++        # Also handle the case where the user set max_workers to a value larger
++        # than cpu_count(), to avoid limiting the number of parallel jobs.
++
++        min_queue_size = max(cpu_count(), self._max_workers)
++        self.queue_size = 2 * min_queue_size + EXTRA_QUEUED_CALLS
+         super()._setup_queues(
+-            job_reducers, result_reducers, queue_size=queue_size
++            job_reducers, result_reducers, queue_size=self.queue_size
+         )
+--- a/joblib/__init__.py
++++ b/joblib/__init__.py
+@@ -106,7 +106,7 @@
+ # Dev branch marker is: 'X.Y.dev' or 'X.Y.devN' where N is an integer.
+ # 'X.Y.dev0' is the canonical version of 'X.Y.dev'
+ #
+-__version__ = '1.4.2'
++__version__ = '1.4.2+pyeco.4'
+ 
+ 
+ import os
+--- a/joblib/numpy_pickle.py
++++ b/joblib/numpy_pickle.py
+@@ -182,10 +182,10 @@
+                 del data
+ 
+             if self.order == 'F':
+-                array.shape = self.shape[::-1]
++                array = array.reshape(self.shape[::-1])
+                 array = array.transpose()
+             else:
+-                array.shape = self.shape
++                array = array.reshape(self.shape)
+ 
+         # Detect byte order mismatch and swap as needed.
+         return _ensure_native_byte_order(array)
+--- a/joblib/test/test_memory.py
++++ b/joblib/test/test_memory.py
+@@ -154,17 +154,17 @@
+ 
+         ipython_cell_id = '<ipython-input-{}-000000000000>'.format(session_no)
+ 
++        cell_namespace = {}
+         exec(
+             compile(
+                 textwrap.dedent(ipython_cell_source),
+                 filename=ipython_cell_id,
+                 mode='exec'
+-            )
++            ),
++            None,
++            cell_namespace,
+         )
+-        # f is now accessible in the locals mapping - but for some unknown
+-        # reason, f = locals()['f'] throws a KeyError at runtime, we need to
+-        # bind locals()['f'] to a different name in the local namespace
+-        aliased_f = locals()['f']
++        aliased_f = cell_namespace['f']
+         aliased_f.__module__ = "__main__"
+ 
+         # Preliminary sanity checks, and tests checking that joblib properly
+--- a/joblib/func_inspect.py
++++ b/joblib/func_inspect.py
+@@ -153,7 +153,11 @@
+             if filename.endswith('.py'):
+                 filename = filename[:-3]
+             module = module + '-' + filename
+-    module = module.split('.')
++        # __main__ cache identifiers embed a filesystem path. A dot in that
++        # path is part of its filename, not a Python package separator.
++        module = [module]
++    else:
++        module = module.split('.')
+     if hasattr(func, 'func_name'):
+         name = func.func_name
+     elif hasattr(func, '__name__'):
+--- a/joblib/test/test_parallel.py
++++ b/joblib/test/test_parallel.py
+@@ -192,6 +192,26 @@
+     # Due to the default parameters of LokyBackend, there is a chance that
+     # warninfo catches Warnings from worker timeouts. We remove it if it exists
+     warninfo = [w for w in warninfo if "worker timeout" not in str(w.message)]
++
++    # CPython 3.12+ warns on fork() from a multi-threaded process. That
++    # warning is independent of the main thread's name. As in upstream
++    # joblib 1.5.3, distinguish it from the backend's thread-name warning.
++    # Keep each expected diagnostic visible to pytest as well.
++    if sys.version_info >= (3, 12) and (
++        backend == "multiprocessing" or isinstance(backend, MultiprocessingBackend)
++    ):
++        unrelated = []
++        for warning in warninfo:
++            if (
++                warning.category is DeprecationWarning
++                and os.path.basename(warning.filename) == "popen_fork.py"
++                and "multi-threaded, use of fork() may lead to deadlocks" in str(warning.message)
++            ):
++                warnings.warn_explicit(warning.message, warning.category,
++                                       warning.filename, warning.lineno)
++            else:
++                unrelated.append(warning)
++        warninfo = unrelated
+ 
+     # The multiprocessing backend will raise a warning when detecting that is
+     # started from the non-main thread. Let's check that there is no false

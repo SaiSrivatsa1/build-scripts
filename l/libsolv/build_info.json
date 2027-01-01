@@ -1,0 +1,18 @@
+{
+  "maintainer": "Niyam Siwach <niyam@ibm.com>",
+  "package_name": "libsolv",
+  "language": "python",
+  "github_url": "https://github.com/openSUSE/libsolv",
+  "version": "0.7.24",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "l/libsolv",
+  "default_branch": "master",
+  "build_script": "libsolv.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "provides_artifact": "libsolv",
+  "*": {"build_script": "libsolv.sh"}
+}

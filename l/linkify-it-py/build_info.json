@@ -1,0 +1,19 @@
+{
+  "maintainer": "Build Scripts Team",
+  "package_name": "linkify-it-py",
+  "language": "python",
+  "github_url": "https://github.com/tsutsu3/linkify-it-py",
+  "version": "2.0.0",
+  "wheel_build": true,
+  "v2-enabled": true,
+  "resource_class": "medium",
+  "package_dir": "l/linkify-it-py",
+  "default_branch": "main",
+  "build_script": "linkify-it-py.sh",
+  "docker_build": false,
+  "validate_build_script": true,
+  "use_non_root_user": false,
+  "*": {
+    "build_script": "linkify-it-py.sh"
+  }
+}
